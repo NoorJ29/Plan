@@ -76,40 +76,63 @@
             </intent-filter>
         </receiver>
 
-        <receiver
-            android:name=".widget.TodayWidgetReceiver"
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:excludeFromRecents="true"
             android:exported="true"
-            android:label="@string/widget_today_name">
+            android:taskAffinity=""
+            android:theme="@style/Theme.Borealis">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".widget.MediumWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_medium_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_today_info" />
+                android:resource="@xml/widget_medium_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.TodayWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_large_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_large_info" />
         </receiver>
 
         <receiver
             android:name=".widget.OrbWidgetReceiver"
             android:exported="true"
-            android:label="@string/widget_orb_name">
+            android:label="@string/widget_small_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_orb_info" />
+                android:resource="@xml/widget_small_info" />
         </receiver>
 
         <receiver
             android:name=".widget.NextUpWidgetReceiver"
             android:exported="true"
-            android:label="@string/widget_next_name">
+            android:label="@string/widget_strip_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_next_info" />
+                android:resource="@xml/widget_strip_info" />
         </receiver>
     </application>
 </manifest>

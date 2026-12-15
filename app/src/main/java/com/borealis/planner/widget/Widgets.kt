@@ -2,13 +2,13 @@ package com.borealis.planner.widget
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.text.format.DateFormat
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -41,6 +41,7 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -55,13 +56,13 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.borealis.planner.AppScope
 import com.borealis.planner.MainActivity
-import com.borealis.planner.data.Day
-import com.borealis.planner.data.Subtask
 import com.borealis.planner.data.CategoryPalette
+import com.borealis.planner.data.Day
 import com.borealis.planner.data.PlannerLogic
 import com.borealis.planner.data.PlannerState
 import com.borealis.planner.data.PlannerStore
 import com.borealis.planner.data.Priority
+import com.borealis.planner.data.Subtask
 import com.borealis.planner.data.Task
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -90,12 +91,12 @@ object WidgetUpdater {
     }
 
     suspend fun updateNow(context: Context) {
-        try {
-            TodayWidget().updateAll(context)
-            OrbWidget().updateAll(context)
-            NextUpWidget().updateAll(context)
-        } catch (e: Exception) {
-            Log.w("WidgetUpdater", "Widget refresh failed", e)
+        for (w in listOf(LargeListWidget(), MediumListWidget(), SmallListWidget(), StripListWidget())) {
+            try {
+                w.updateAll(context)
+            } catch (e: Exception) {
+                Log.w("WidgetUpdater", "Widget refresh failed", e)
+            }
         }
     }
 }
@@ -117,6 +118,7 @@ class ToggleStepAction : ActionCallback {
     }
 }
 
+/** Steps a widget through Today → each list → Today. */
 class CycleCategoryAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val wid = parameters[WidgetKeys.widgetId] ?: return
@@ -134,34 +136,43 @@ class SetWidgetDayAction : ActionCallback {
     }
 }
 
-private fun openApp(context: Context): Action =
+private fun openList(context: Context, listId: String?): Action =
     actionStartActivity(
-        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        Intent(context, MainActivity::class.java)
+            .setAction(MainActivity.ACTION_OPEN)
+            .setData(Uri.parse("borealis://open/" + (listId ?: MainActivity.TODAY)))
+            .putExtra(MainActivity.EXTRA_LIST, listId ?: MainActivity.TODAY)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
     )
 
-private fun addTask(context: Context, day: Long, categoryId: String? = null): Action =
+private fun addTask(context: Context, day: Long, categoryId: String?): Action =
     actionStartActivity(
         Intent(context, MainActivity::class.java)
             .setAction(MainActivity.ACTION_ADD)
-            .setData(android.net.Uri.parse("borealis://add/" + day + "/" + (categoryId ?: "all")))
+            .setData(Uri.parse("borealis://add/" + day + "/" + (categoryId ?: "all")))
             .putExtra(MainActivity.EXTRA_DAY, day)
             .putExtra(MainActivity.EXTRA_CATEGORY, categoryId)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
     )
 
+private fun toggle(t: Task): Action = actionRunCallback<ToggleTaskAction>(actionParametersOf(WidgetKeys.taskId to t.id))
+
+private fun cycle(appWidgetId: Int): Action = actionRunCallback<CycleCategoryAction>(actionParametersOf(WidgetKeys.widgetId to appWidgetId))
+
 private fun color(argb: Int) = ColorProvider(Color(argb))
 
-private fun meta(t: Task, use24: Boolean): String = buildString {
-    if (t.time != null) append(Day.formatTime(t.time, use24))
-    if (t.subtasks.isNotEmpty()) {
-        if (isNotEmpty()) append("  ·  ")
-        append("${t.subtasksDone}/${t.subtasks.size}")
-    }
-}
+private fun withAlpha(argb: Int, a: Float): Int = (((a.coerceIn(0f, 1f) * 255).toInt()) shl 24) or (argb and 0x00FFFFFF)
 
-// =================================================================== Today checklist
+private const val EMBER = 0xFFFFB65C.toInt()
 
-class TodayWidget : GlanceAppWidget() {
+// =================================================================== the four sizes
+
+/**
+ * One list widget, laid out four ways by its size: a slim strip, a small checklist,
+ * a two-pane medium card and a full large list. Each size is its own entry in the
+ * widget picker (and resizing one simply switches layout).
+ */
+open class ListWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -170,21 +181,464 @@ class TodayWidget : GlanceAppWidget() {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         provideContent {
             val state by store.state.collectAsState()
-            TodayContent(state, appWidgetId)
+            ListWidgetContent(state, appWidgetId)
         }
     }
 }
 
-class TodayWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = TodayWidget()
+class LargeListWidget : ListWidget()
+class MediumListWidget : ListWidget()
+class SmallListWidget : ListWidget()
+class StripListWidget : ListWidget()
 
+abstract class ListWidgetReceiver : GlanceAppWidgetReceiver() {
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
         PlannerStore.get(context).forgetWidgets(appWidgetIds)
     }
 }
 
-/** One line in the Today checklist: a category heading, a subcategory, a task, a step, or the "Done" divider. */
+/** Large, 4 × 4. (Kept under its old name so widgets already on a home screen carry over.) */
+class TodayWidgetReceiver : ListWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = LargeListWidget()
+}
+
+/** Medium, 4 × 2. */
+class MediumWidgetReceiver : ListWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = MediumListWidget()
+}
+
+/** Small, 2 × 2. (Old name kept so placed widgets carry over.) */
+class OrbWidgetReceiver : ListWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = SmallListWidget()
+}
+
+/** Strip, 4 × 1. (Old name kept so placed widgets carry over.) */
+class NextUpWidgetReceiver : ListWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = StripListWidget()
+}
+
+typealias LargeWidgetReceiver = TodayWidgetReceiver
+typealias SmallWidgetReceiver = OrbWidgetReceiver
+typealias StripWidgetReceiver = NextUpWidgetReceiver
+
+// =================================================================== what a widget shows
+
+private class Model(
+    val appWidgetId: Int,
+    /** Null means Today (or Tomorrow). */
+    val listId: String?,
+    val tomorrow: Boolean,
+    val today: Long,
+    val day: Long,
+    val title: String,
+    val eyebrow: String,
+    val open: List<Task>,
+    val done: List<Task>,
+    val next: Task?,
+    val missed: Int,
+    val palette: WidgetPalette,
+    val dotArgb: Int,
+    val hasLists: Boolean,
+) {
+    val left: Int get() = open.size
+    val total: Int get() = open.size + done.size
+    val fraction: Float get() = if (total == 0) 0f else done.size.toFloat() / total
+    val addDay: Long get() = if (listId == null) day else Day.SOMEDAY
+    val addCategory: String? get() = listId?.takeIf { it != PlannerLogic.INBOX }
+}
+
+private fun model(state: PlannerState, appWidgetId: Int): Model {
+    val style = state.settings.widget
+    val base = WidgetPalettes.of(style.theme)
+    val today = Day.today()
+    val listId = PlannerLogic.widgetList(state, appWidgetId)
+    if (listId == null) {
+        val tomorrow = appWidgetId in state.widgetTomorrow
+        val day = if (tomorrow) today + 1 else today
+        val open = PlannerLogic.openOn(state, day)
+        val done = PlannerLogic.doneOn(state, day)
+        return Model(
+            appWidgetId, null, tomorrow, today, day,
+            title = if (tomorrow) "Tomorrow" else "Today",
+            eyebrow = Day.eyebrow(day),
+            open = open,
+            done = done,
+            next = if (tomorrow) open.firstOrNull() else PlannerLogic.nextUp(state, today, Day.minutesNow()),
+            missed = if (tomorrow) 0 else PlannerLogic.missed(state, today).size,
+            palette = base,
+            dotArgb = base.accent,
+            hasLists = state.categories.isNotEmpty(),
+        )
+    }
+    val colorIdx = PlannerLogic.colorOf(state, listId)
+    val tint = colorIdx?.let { CategoryPalette.argb(it) }
+    val palette = tint?.let { WidgetPalettes.tinted(base, it) } ?: base
+    val open = PlannerLogic.listOpen(state, listId, today)
+    val dayStart = Day.epochMillis(today, 0)
+    val done = PlannerLogic.listDone(state, listId, System.currentTimeMillis(), 1).filter { (it.doneAt ?: 0L) >= dayStart }
+    val cat = PlannerLogic.category(state, listId)
+    val parent = cat?.parentId?.let { PlannerLogic.category(state, it) }
+    return Model(
+        appWidgetId, listId, false, today, today,
+        title = PlannerLogic.listName(state, listId),
+        eyebrow = (parent?.name?.let { "$it ›" } ?: if (listId == PlannerLogic.INBOX) "No list" else "List").uppercase(),
+        open = open,
+        done = done,
+        next = open.firstOrNull(),
+        missed = 0,
+        palette = palette,
+        dotArgb = tint ?: base.muted,
+        hasLists = true,
+    )
+}
+
+/** "Today", "Fri 18 Dec", "Overdue" for list items; the time for day items. */
+private fun metaOf(t: Task, m: Model, use24: Boolean, withSteps: Boolean = true): String = buildString {
+    if (m.listId != null && Day.isDated(t.day)) append(if (t.day < m.today) "Overdue" else Day.label(t.day, m.today))
+    t.time?.let {
+        if (isNotEmpty()) append(" · ")
+        append(Day.formatTime(it, use24))
+    }
+    if (withSteps && t.subtasks.isNotEmpty()) {
+        if (isNotEmpty()) append(" · ")
+        append("${t.subtasksDone}/${t.subtasks.size}")
+    }
+}
+
+private fun overdue(t: Task, m: Model): Boolean = Day.isDated(t.day) && t.day < m.today
+
+@Composable
+private fun ListWidgetContent(state: PlannerState, appWidgetId: Int) {
+    val context = LocalContext.current
+    val size = LocalSize.current
+    val m = model(state, appWidgetId)
+    val style = state.settings.widget
+    val bg = WidgetArt.background(context, size.width.value, size.height.value, style, if (m.total == 0) 0.3f else m.fraction, palette = m.palette)
+    val use24 = DateFormat.is24HourFormat(context)
+
+    Box(
+        GlanceModifier
+            .fillMaxSize()
+            .background(ImageProvider(bg), ContentScale.FillBounds)
+            .appWidgetBackground(),
+    ) {
+        when {
+            size.height < 100.dp -> StripLayout(m, use24, size.width.value)
+            size.width < 200.dp -> SmallLayout(m, use24, size.height.value)
+            size.height < 210.dp -> MediumLayout(m, use24, size.width.value, size.height.value)
+            else -> LargeLayout(m, state, style.showDone, use24, size.width.value)
+        }
+    }
+}
+
+// =================================================================== pieces
+
+@Composable
+private fun RingCount(m: Model, sizeDp: Float, stroke: Float, fontSp: Float, label: String = "${m.left}") {
+    val context = LocalContext.current
+    Box(GlanceModifier.size(sizeDp.dp), contentAlignment = Alignment.Center) {
+        Image(
+            ImageProvider(WidgetArt.ring(context, sizeDp, m.fraction, m.palette, stroke)),
+            contentDescription = "${m.done.size} of ${m.total} done",
+            modifier = GlanceModifier.fillMaxSize(),
+        )
+        Text(
+            label,
+            style = TextStyle(color = color(m.palette.text), fontSize = fontSp.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun Check(t: Task, m: Model, sizeDp: Float) {
+    val context = LocalContext.current
+    val ring = if (!t.done && overdue(t, m)) EMBER else null
+    Image(
+        ImageProvider(WidgetArt.check(context, t.done, m.palette, sizeDp, ring)),
+        contentDescription = if (t.done) "Mark ${t.title} not done" else "Mark ${t.title} done",
+        modifier = GlanceModifier.size((sizeDp + 10f).dp).padding(5.dp).clickable(toggle(t)),
+    )
+}
+
+@Composable
+private fun Plus(m: Model, sizeDp: Float) {
+    val context = LocalContext.current
+    Image(
+        ImageProvider(WidgetArt.plus(context, m.palette, sizeDp)),
+        contentDescription = "Add to ${m.title}",
+        modifier = GlanceModifier.size(sizeDp.dp).clickable(addTask(context, m.addDay, m.addCategory)),
+    )
+}
+
+@Composable
+private fun PriorityTick(p: Priority) {
+    if (p == Priority.NONE) return
+    Spacer(GlanceModifier.width(6.dp))
+    Box(GlanceModifier.width(3.dp).height(14.dp).cornerRadius(2.dp).background(color(WidgetPalettes.priority(p)))) {}
+}
+
+/** The list switcher: a dot, the name and a small arrow. Tap to step to the next list. */
+@Composable
+private fun SourcePill(m: Model, maxChars: Int = 14) {
+    Row(
+        GlanceModifier
+            .cornerRadius(14.dp)
+            .background(color(withAlpha(m.palette.accent, 0.16f)))
+            .clickable(cycle(m.appWidgetId))
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(GlanceModifier.size(7.dp).cornerRadius(4.dp).background(color(m.dotArgb))) {}
+        Spacer(GlanceModifier.width(6.dp))
+        Text(
+            (if (m.listId == null) "Today" else m.title).take(maxChars) + "  ▾",
+            style = TextStyle(color = color(m.palette.text), fontSize = 12.sp, fontWeight = FontWeight.Medium),
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun DayPill(label: String, selected: Boolean, m: Model, tomorrow: Boolean) {
+    Box(
+        GlanceModifier
+            .cornerRadius(14.dp)
+            .background(color(if (selected) withAlpha(m.palette.accent, 0.30f) else 0x14FFFFFF))
+            .clickable(
+                actionRunCallback<SetWidgetDayAction>(
+                    actionParametersOf(WidgetKeys.widgetId to m.appWidgetId, WidgetKeys.tomorrow to tomorrow),
+                ),
+            )
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+    ) {
+        Text(
+            label,
+            style = TextStyle(
+                color = color(if (selected) m.palette.text else m.palette.muted),
+                fontSize = 12.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun EmptyNote(m: Model, text: String, modifier: GlanceModifier) {
+    val context = LocalContext.current
+    Box(modifier.clickable(addTask(context, m.addDay, m.addCategory)), contentAlignment = Alignment.Center) {
+        Text(text, style = TextStyle(color = color(m.palette.muted), fontSize = 12.sp, textAlign = TextAlign.Center))
+    }
+}
+
+private fun emptyText(m: Model): String = when {
+    m.listId != null && m.done.isNotEmpty() -> "All done in ${m.title} ✓"
+    m.listId != null -> "Nothing in ${m.title} yet. Tap to add."
+    m.tomorrow -> "Plan tomorrow — tap to add."
+    m.done.isNotEmpty() -> "All clear ✓"
+    else -> "Nothing planned. Tap to add."
+}
+
+// =================================================================== Strip · 4 × 1
+
+@Composable
+private fun StripLayout(m: Model, use24: Boolean, widthDp: Float) {
+    val context = LocalContext.current
+    val next = m.next
+    Row(
+        GlanceModifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(GlanceModifier.clickable(cycle(m.appWidgetId))) { RingCount(m, 40f, 3.5f, 13f) }
+        Spacer(GlanceModifier.width(10.dp))
+        Column(GlanceModifier.defaultWeight().clickable(openList(context, m.listId))) {
+            Text(
+                (m.title + " · " + if (m.left == 0) "clear" else "${m.left} left").uppercase(),
+                style = TextStyle(color = color(m.palette.accent), fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                maxLines = 1,
+            )
+            Text(
+                next?.title ?: if (m.done.isNotEmpty()) "All done — nice." else "Nothing planned",
+                style = TextStyle(color = color(m.palette.text), fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                maxLines = 1,
+            )
+            val meta = next?.let { metaOf(it, m, use24, withSteps = false) }.orEmpty()
+            if (meta.isNotEmpty()) {
+                Text(
+                    meta,
+                    style = TextStyle(color = color(if (next != null && overdue(next, m)) EMBER else m.palette.muted), fontSize = 11.sp),
+                    maxLines = 1,
+                )
+            }
+        }
+        if (next != null) {
+            Spacer(GlanceModifier.width(4.dp))
+            Check(next, m, 24f)
+        }
+        if (widthDp >= 220f) {
+            Spacer(GlanceModifier.width(4.dp))
+            Plus(m, 30f)
+        }
+    }
+}
+
+// =================================================================== Small · 2 × 2
+
+@Composable
+private fun SmallLayout(m: Model, use24: Boolean, heightDp: Float) {
+    val context = LocalContext.current
+    val rowH = 27f
+    val fit = ((heightDp - 62f) / rowH).toInt().coerceIn(1, 8)
+    val shown = m.open.take(fit)
+    val more = m.open.size - shown.size
+    Column(GlanceModifier.fillMaxSize().padding(start = 12.dp, end = 10.dp, top = 11.dp, bottom = 8.dp)) {
+        Row(
+            GlanceModifier.fillMaxWidth().clickable(cycle(m.appWidgetId)),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(GlanceModifier.defaultWeight()) {
+                Text(
+                    (if (m.listId == null) Day.short(m.day) else m.eyebrow).uppercase(),
+                    style = TextStyle(color = color(m.palette.accent), fontSize = 9.5.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                )
+                Text(
+                    m.title + "  ▾",
+                    style = TextStyle(color = color(m.palette.text), fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                )
+            }
+            RingCount(m, 32f, 3f, 11f)
+        }
+        Spacer(GlanceModifier.height(6.dp))
+        if (shown.isEmpty()) {
+            EmptyNote(m, emptyText(m), GlanceModifier.fillMaxWidth().defaultWeight())
+        } else {
+            Column(GlanceModifier.fillMaxWidth().defaultWeight()) {
+                shown.forEach { t ->
+                    Row(GlanceModifier.fillMaxWidth().height(rowH.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Check(t, m, 16f)
+                        Spacer(GlanceModifier.width(2.dp))
+                        Text(
+                            t.title,
+                            style = TextStyle(color = color(m.palette.text), fontSize = 12.5.sp),
+                            maxLines = 1,
+                            modifier = GlanceModifier.defaultWeight().clickable(openList(context, m.listId)),
+                        )
+                        PriorityTick(t.priority)
+                    }
+                }
+            }
+            if (more > 0) {
+                Text(
+                    "+$more more",
+                    style = TextStyle(color = color(m.palette.muted), fontSize = 10.5.sp, fontWeight = FontWeight.Medium),
+                    modifier = GlanceModifier.padding(start = 6.dp).clickable(openList(context, m.listId)),
+                )
+            }
+        }
+    }
+}
+
+// =================================================================== Medium · 4 × 2
+
+@Composable
+private fun MediumLayout(m: Model, use24: Boolean, widthDp: Float, heightDp: Float) {
+    val context = LocalContext.current
+    val leftW = (widthDp * 0.36f).coerceIn(104f, 150f)
+    val rowH = 29f
+    val fit = ((heightDp - 50f) / rowH).toInt().coerceIn(1, 8)
+    val shown = m.open.take(fit)
+    val more = m.open.size - shown.size
+    Row(GlanceModifier.fillMaxSize().padding(start = 14.dp, end = 10.dp, top = 12.dp, bottom = 10.dp)) {
+        // Left: what this is and how it's going.
+        Column(GlanceModifier.width(leftW.dp).fillMaxHeight()) {
+            Column(GlanceModifier.fillMaxWidth().clickable(cycle(m.appWidgetId))) {
+                Text(
+                    (if (m.listId == null) Day.short(m.day) else m.eyebrow).uppercase(),
+                    style = TextStyle(color = color(m.palette.accent), fontSize = 9.5.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                )
+                Text(
+                    m.title + " ▾",
+                    style = TextStyle(color = color(m.palette.text), fontSize = 17.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 2,
+                )
+            }
+            Spacer(GlanceModifier.defaultWeight())
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.clickable(openList(context, m.listId))) {
+                RingCount(m, 46f, 4f, 15f)
+                Spacer(GlanceModifier.width(8.dp))
+                Column {
+                    Text(
+                        if (m.left == 0) "clear" else "left",
+                        style = TextStyle(color = color(m.palette.text), fontSize = 12.sp, fontWeight = FontWeight.Medium),
+                    )
+                    Text("${m.done.size} done", style = TextStyle(color = color(m.palette.muted), fontSize = 10.5.sp))
+                }
+            }
+        }
+        Spacer(GlanceModifier.width(10.dp))
+        Box(GlanceModifier.width(1.dp).fillMaxHeight().background(color(0x1FFFFFFF))) {}
+        Spacer(GlanceModifier.width(8.dp))
+        // Right: the next items, tickable.
+        Column(GlanceModifier.defaultWeight().fillMaxHeight()) {
+            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    when {
+                        m.missed > 0 -> "${m.missed} from earlier"
+                        m.left == 0 -> "Nothing left"
+                        else -> "Up next"
+                    },
+                    style = TextStyle(color = color(if (m.missed > 0) EMBER else m.palette.muted), fontSize = 10.5.sp, fontWeight = FontWeight.Medium),
+                    modifier = GlanceModifier.defaultWeight().clickable(openList(context, m.listId)),
+                    maxLines = 1,
+                )
+                Plus(m, 24f)
+            }
+            if (shown.isEmpty()) {
+                EmptyNote(m, emptyText(m), GlanceModifier.fillMaxWidth().defaultWeight())
+            } else {
+                Column(GlanceModifier.fillMaxWidth().defaultWeight()) {
+                    shown.forEach { t ->
+                        Row(GlanceModifier.fillMaxWidth().height(rowH.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Check(t, m, 17f)
+                            Spacer(GlanceModifier.width(2.dp))
+                            Text(
+                                t.title,
+                                style = TextStyle(color = color(m.palette.text), fontSize = 13.sp),
+                                maxLines = 1,
+                                modifier = GlanceModifier.defaultWeight().clickable(openList(context, m.listId)),
+                            )
+                            val meta = metaOf(t, m, use24, withSteps = false)
+                            if (meta.isNotEmpty()) {
+                                Spacer(GlanceModifier.width(6.dp))
+                                Text(
+                                    meta,
+                                    style = TextStyle(color = color(if (overdue(t, m)) EMBER else m.palette.muted), fontSize = 10.5.sp),
+                                    maxLines = 1,
+                                )
+                            }
+                            PriorityTick(t.priority)
+                        }
+                    }
+                }
+                if (more > 0) {
+                    Text(
+                        "+$more more",
+                        style = TextStyle(color = color(m.palette.muted), fontSize = 10.5.sp, fontWeight = FontWeight.Medium),
+                        modifier = GlanceModifier.padding(start = 8.dp).clickable(openList(context, m.listId)),
+                    )
+                }
+            }
+        }
+    }
+}
+
+// =================================================================== Large · 4 × 4
+
+/** One line in the large widget's list. */
 private sealed class Line(val key: String) {
     class Header(val name: String, val colorArgb: Int, val left: Int, k: String) : Line("h-$k")
     class Sub(val name: String, val colorArgb: Int, val left: Int, k: String) : Line("s-$k")
@@ -193,141 +647,127 @@ private sealed class Line(val key: String) {
     class DoneDivider(val count: Int) : Line("done")
 }
 
-private fun buildLines(state: PlannerState, open: List<Task>, done: List<Task>, filterId: String?, mutedArgb: Int): List<Line> {
+private fun buildLines(state: PlannerState, m: Model, showDone: Boolean): List<Line> {
     val out = ArrayList<Line>()
     fun addTask(t: Task, indent: Boolean) {
         out += Line.Item(t, indent)
-        if (!t.done) t.subtasks.take(8).forEach { st -> out += Line.Step(t, st, indent) }
+        if (!t.done) t.subtasks.take(6).forEach { st -> out += Line.Step(t, st, indent) }
     }
-    if (state.categories.isEmpty()) {
-        open.forEach { addTask(it, false) }
-    } else {
-        for (g in PlannerLogic.groupByCategory(state, open)) {
-            val c = g.category
-            val argb = c?.let { CategoryPalette.argb(it.color) } ?: mutedArgb
-            if (filterId == null) out += Line.Header(c?.name ?: "No category", argb, g.tasks.size, c?.id ?: "none")
-            for (sg in g.subs) {
-                val sub = sg.sub
-                if (sub != null) out += Line.Sub(sub.name, argb, sg.tasks.size, sub.id)
-                sg.tasks.forEach { addTask(it, sub != null) }
+    if (m.listId == null) {
+        if (state.categories.isEmpty()) {
+            m.open.forEach { addTask(it, false) }
+        } else {
+            for (g in PlannerLogic.groupByCategory(state, m.open)) {
+                val c = g.category
+                val argb = c?.let { CategoryPalette.argb(it.color) } ?: m.palette.muted
+                out += Line.Header(c?.name ?: "Inbox", argb, g.tasks.size, c?.id ?: "none")
+                for (sg in g.subs) {
+                    val sub = sg.sub
+                    if (sub != null) out += Line.Sub(sub.name, argb, sg.tasks.size, sub.id)
+                    sg.tasks.forEach { addTask(it, sub != null) }
+                }
             }
         }
+    } else {
+        for (sec in PlannerLogic.sections(state, m.listId, m.open)) {
+            val sub = sec.sub
+            if (sub != null) {
+                if (sec.tasks.isEmpty()) continue
+                out += Line.Sub(sub.name, m.dotArgb, sec.tasks.size, sub.id)
+            }
+            sec.tasks.forEach { addTask(it, sub != null) }
+        }
     }
-    if (done.isNotEmpty()) {
-        if (open.isNotEmpty()) out += Line.DoneDivider(done.size)
-        done.forEach { out += Line.Item(it, false) }
+    if (showDone && m.done.isNotEmpty()) {
+        if (m.open.isNotEmpty()) out += Line.DoneDivider(m.done.size)
+        m.done.take(12).forEach { out += Line.Item(it, false) }
     }
     return out
 }
 
 @Composable
-private fun TodayContent(state: PlannerState, appWidgetId: Int) {
+private fun LargeLayout(m: Model, state: PlannerState, showDone: Boolean, use24: Boolean, widthDp: Float) {
     val context = LocalContext.current
-    val size = LocalSize.current
-    val style = state.settings.widget
-    val p = WidgetPalettes.of(style.theme)
-    val today = Day.today()
-    val tomorrow = appWidgetId in state.widgetTomorrow
-    val day = if (tomorrow) today + 1 else today
-    val filterId = state.widgetCategory[appWidgetId]?.takeIf { id -> state.categories.any { it.id == id && it.parentId == null } }
-    val filterCat = PlannerLogic.category(state, filterId)
-    val pass: (Task) -> Boolean = { t -> filterId == null || PlannerLogic.inCategory(state, t, filterId) }
-    val open = PlannerLogic.openOn(state, day).filter(pass)
-    val done = if (style.showDone) PlannerLogic.doneOn(state, day).filter(pass) else emptyList()
-    val all = PlannerLogic.dayTasks(state, day).filter(pass)
-    val progress = PlannerLogic.Progress(all.count { it.done }, all.size)
-    val use24 = DateFormat.is24HourFormat(context)
-    val bg = WidgetArt.background(context, size.width.value, size.height.value, style, progress.fraction)
-    val roomy = size.height >= 170.dp
-    val lines = buildLines(state, open, done, filterId, p.muted)
-
-    val headline = when {
-        progress.total == 0 -> if (tomorrow) "Nothing yet" else "Clear sky"
-        progress.left == 0 -> "All clear"
-        tomorrow -> "${progress.total} planned"
-        else -> "${progress.left} left"
-    }
-    val eyebrow = (filterCat?.name?.uppercase()?.let { "$it · " } ?: "") + Day.eyebrow(day)
-
-    Box(
-        GlanceModifier
-            .fillMaxSize()
-            .background(ImageProvider(bg), ContentScale.FillBounds)
-            .appWidgetBackground(),
-    ) {
-        Column(GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(GlanceModifier.defaultWeight().clickable(openApp(context))) {
-                    Text(
-                        eyebrow,
-                        style = TextStyle(color = color(p.muted), fontSize = 10.sp, fontWeight = FontWeight.Medium),
-                        maxLines = 1,
-                    )
-                    Text(
-                        headline,
-                        style = TextStyle(color = color(p.text), fontSize = if (roomy) 22.sp else 18.sp, fontWeight = FontWeight.Bold),
-                        maxLines = 1,
-                    )
-                }
-                if (progress.total > 0) {
-                    val ringDp = if (roomy) 44f else 36f
-                    Box(
-                        GlanceModifier.size(ringDp.dp).clickable(openApp(context)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Image(
-                            ImageProvider(WidgetArt.ring(context, ringDp, progress.fraction, style.theme, 4f)),
-                            contentDescription = "${progress.done} of ${progress.total} done",
-                            modifier = GlanceModifier.fillMaxSize(),
-                        )
-                        Text(
-                            "${progress.done}/${progress.total}",
-                            style = TextStyle(color = color(p.text), fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
-                        )
-                    }
-                }
-            }
-            Spacer(GlanceModifier.height(8.dp))
-            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                DayPill(if (size.width < 230.dp) "Today" else "Today", !tomorrow, appWidgetId, false, p)
-                Spacer(GlanceModifier.width(6.dp))
-                DayPill(if (size.width < 230.dp) "Tmrw" else "Tomorrow", tomorrow, appWidgetId, true, p)
-                if (state.categories.isNotEmpty()) {
-                    Spacer(GlanceModifier.width(6.dp))
-                    CategoryPill(filterCat?.name ?: "All", filterCat?.let { CategoryPalette.argb(it.color) }, appWidgetId, p)
-                }
-                Spacer(GlanceModifier.defaultWeight())
-                Image(
-                    ImageProvider(WidgetArt.plus(context, style.theme, 28f)),
-                    contentDescription = "Add task",
-                    modifier = GlanceModifier.size(28.dp).clickable(addTask(context, day, filterId)),
+    val lines = buildLines(state, m, showDone)
+    Column(GlanceModifier.fillMaxSize().padding(start = 14.dp, end = 12.dp, top = 13.dp, bottom = 6.dp)) {
+        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(GlanceModifier.defaultWeight().clickable(openList(context, m.listId))) {
+                Text(
+                    m.eyebrow,
+                    style = TextStyle(color = color(m.palette.accent), fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                )
+                Text(
+                    m.title,
+                    style = TextStyle(color = color(m.palette.text), fontSize = 22.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                )
+                Text(
+                    buildList {
+                        add(if (m.left == 0) "Nothing left" else "${m.left} left")
+                        if (m.done.isNotEmpty()) add("${m.done.size} done")
+                    }.joinToString(" · "),
+                    style = TextStyle(color = color(m.palette.muted), fontSize = 11.sp),
+                    maxLines = 1,
                 )
             }
+            Box(GlanceModifier.clickable(openList(context, m.listId))) {
+                RingCount(m, 50f, 4.5f, 12f, if (m.total == 0) "–" else "${m.done.size}/${m.total}")
+            }
+        }
+        Spacer(GlanceModifier.height(6.dp))
+        Image(
+            ImageProvider(WidgetArt.bar(context, widthDp - 26f, 4f, m.fraction, m.palette)),
+            contentDescription = null,
+            modifier = GlanceModifier.fillMaxWidth().height(4.dp),
+            contentScale = ContentScale.FillBounds,
+        )
+        Spacer(GlanceModifier.height(8.dp))
+        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (m.hasLists) {
+                SourcePill(m, if (widthDp < 260f) 9 else 14)
+                Spacer(GlanceModifier.width(6.dp))
+            }
+            if (m.listId == null && widthDp >= 240f) {
+                DayPill("Today", !m.tomorrow, m, false)
+                Spacer(GlanceModifier.width(5.dp))
+                DayPill(if (widthDp < 290f) "Tmrw" else "Tomorrow", m.tomorrow, m, true)
+            }
+            Spacer(GlanceModifier.defaultWeight())
+            Plus(m, 30f)
+        }
+        if (m.missed > 0) {
             Spacer(GlanceModifier.height(6.dp))
-            if (lines.isEmpty()) {
-                Box(
-                    GlanceModifier.fillMaxWidth().defaultWeight().clickable(addTask(context, day, filterId)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        when {
-                            filterCat != null -> "Nothing in ${filterCat.name}. Tap + to add."
-                            tomorrow -> "Plan tomorrow — tap +"
-                            else -> "Nothing left. Tap + to add."
-                        },
-                        style = TextStyle(color = color(p.muted), fontSize = 13.sp, textAlign = TextAlign.Center),
-                    )
-                }
-            } else {
-                LazyColumn(GlanceModifier.fillMaxWidth().defaultWeight()) {
-                    items(lines, itemId = { it.key.hashCode().toLong() }) { line ->
-                        when (line) {
-                            is Line.Header -> HeaderRow(line, p)
-                            is Line.Sub -> SubRow(line, p)
-                            is Line.Item -> TaskRow(line.task, line.indent, p, style.theme, use24, context)
-                            is Line.Step -> StepRow(line, p, style.theme, context)
-                            is Line.DoneDivider -> DoneRow(line, p)
-                        }
+            Row(
+                GlanceModifier
+                    .fillMaxWidth()
+                    .cornerRadius(12.dp)
+                    .background(color(withAlpha(EMBER, 0.14f)))
+                    .clickable(openList(context, null))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "${m.missed} couldn't get done earlier",
+                    style = TextStyle(color = color(EMBER), fontSize = 12.sp, fontWeight = FontWeight.Medium),
+                    modifier = GlanceModifier.defaultWeight(),
+                    maxLines = 1,
+                )
+                Text("Plan ›", style = TextStyle(color = color(EMBER), fontSize = 12.sp, fontWeight = FontWeight.Bold))
+            }
+        }
+        Spacer(GlanceModifier.height(4.dp))
+        if (lines.isEmpty()) {
+            EmptyNote(m, emptyText(m), GlanceModifier.fillMaxWidth().defaultWeight())
+        } else {
+            LazyColumn(GlanceModifier.fillMaxWidth().defaultWeight()) {
+                items(lines, itemId = { it.key.hashCode().toLong() }) { line ->
+                    when (line) {
+                        is Line.Header -> HeaderRow(line, m)
+                        is Line.Sub -> SubRow(line, m)
+                        is Line.Item -> TaskRow(line.task, line.indent, m, use24)
+                        is Line.Step -> StepRow(line, m)
+                        is Line.DoneDivider -> DoneRow(line, m)
                     }
                 }
             }
@@ -336,54 +776,8 @@ private fun TodayContent(state: PlannerState, appWidgetId: Int) {
 }
 
 @Composable
-private fun DayPill(label: String, selected: Boolean, appWidgetId: Int, tomorrow: Boolean, p: WidgetPalette) {
-    val bg = if (selected) (p.accent and 0x00FFFFFF) or (0x40 shl 24) else (0x1AFFFFFF)
-    Box(
-        GlanceModifier
-            .cornerRadius(14.dp)
-            .background(color(bg))
-            .clickable(
-                actionRunCallback<SetWidgetDayAction>(
-                    actionParametersOf(WidgetKeys.widgetId to appWidgetId, WidgetKeys.tomorrow to tomorrow),
-                ),
-            )
-            .padding(horizontal = 11.dp, vertical = 5.dp),
-    ) {
-        Text(
-            label,
-            style = TextStyle(
-                color = color(if (selected) p.text else p.muted),
-                fontSize = 12.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            ),
-        )
-    }
-}
-
-/** Shows which category the widget is showing; tap to step through All → each category. */
-@Composable
-private fun CategoryPill(label: String, dotArgb: Int?, appWidgetId: Int, p: WidgetPalette) {
-    Row(
-        GlanceModifier
-            .cornerRadius(14.dp)
-            .background(color(0x1AFFFFFF))
-            .clickable(actionRunCallback<CycleCategoryAction>(actionParametersOf(WidgetKeys.widgetId to appWidgetId)))
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(GlanceModifier.size(8.dp).cornerRadius(4.dp).background(color(dotArgb ?: p.muted))) {}
-        Spacer(GlanceModifier.width(5.dp))
-        Text(
-            label.take(12),
-            style = TextStyle(color = color(if (dotArgb != null) p.text else p.muted), fontSize = 12.sp, fontWeight = FontWeight.Medium),
-            maxLines = 1,
-        )
-    }
-}
-
-@Composable
-private fun HeaderRow(h: Line.Header, p: WidgetPalette) {
-    Row(GlanceModifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun HeaderRow(h: Line.Header, m: Model) {
+    Row(GlanceModifier.fillMaxWidth().padding(top = 9.dp, bottom = 1.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(GlanceModifier.size(8.dp).cornerRadius(4.dp).background(color(h.colorArgb))) {}
         Spacer(GlanceModifier.width(7.dp))
         Text(
@@ -392,263 +786,96 @@ private fun HeaderRow(h: Line.Header, p: WidgetPalette) {
             maxLines = 1,
             modifier = GlanceModifier.defaultWeight(),
         )
-        Text("${h.left} left", style = TextStyle(color = color(p.muted), fontSize = 10.sp))
+        Text("${h.left} left", style = TextStyle(color = color(m.palette.muted), fontSize = 10.sp))
     }
 }
 
 @Composable
-private fun SubRow(sub: Line.Sub, p: WidgetPalette) {
-    Row(GlanceModifier.fillMaxWidth().padding(start = 15.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("›", style = TextStyle(color = color(sub.colorArgb), fontSize = 13.sp, fontWeight = FontWeight.Bold))
+private fun SubRow(s: Line.Sub, m: Model) {
+    Row(GlanceModifier.fillMaxWidth().padding(start = 8.dp, top = 6.dp, bottom = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("›", style = TextStyle(color = color(s.colorArgb), fontSize = 12.sp, fontWeight = FontWeight.Bold))
         Spacer(GlanceModifier.width(6.dp))
-        Text(sub.name, style = TextStyle(color = color(p.muted), fontSize = 11.5.sp, fontWeight = FontWeight.Medium), maxLines = 1, modifier = GlanceModifier.defaultWeight())
-        Text("${sub.left}", style = TextStyle(color = color(p.muted), fontSize = 10.sp))
-    }
-}
-
-@Composable
-private fun DoneRow(d: Line.DoneDivider, p: WidgetPalette) {
-    Text(
-        "DONE · ${d.count}",
-        style = TextStyle(color = color(p.muted), fontSize = 10.sp, fontWeight = FontWeight.Bold),
-        modifier = GlanceModifier.padding(top = 8.dp, bottom = 2.dp),
-    )
-}
-
-@Composable
-private fun TaskRow(t: Task, indent: Boolean, p: WidgetPalette, theme: com.borealis.planner.data.WidgetTheme, use24: Boolean, context: Context) {
-    val sub = meta(t, use24)
-    Row(
-        GlanceModifier.fillMaxWidth().padding(start = if (indent) 12.dp else 0.dp, top = 3.dp, bottom = 3.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Image(
-            ImageProvider(WidgetArt.check(context, t.done, theme, 22f)),
-            contentDescription = if (t.done) "Mark ${t.title} not done" else "Mark ${t.title} done",
-            modifier = GlanceModifier
-                .size(30.dp)
-                .padding(4.dp)
-                .clickable(actionRunCallback<ToggleTaskAction>(actionParametersOf(WidgetKeys.taskId to t.id))),
-        )
-        Spacer(GlanceModifier.width(8.dp))
-        Column(GlanceModifier.defaultWeight().clickable(openApp(context))) {
-            Text(
-                t.title,
-                style = TextStyle(
-                    color = color(if (t.done) p.muted else p.text),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    textDecoration = if (t.done) TextDecoration.LineThrough else TextDecoration.None,
-                ),
-                maxLines = 1,
-            )
-            if (sub.isNotEmpty()) {
-                Text(sub, style = TextStyle(color = color(p.muted), fontSize = 11.sp), maxLines = 1)
-            }
-        }
-        if (t.priority != Priority.NONE && !t.done) {
-            Spacer(GlanceModifier.width(8.dp))
-            Box(
-                GlanceModifier
-                    .size(4.dp, 18.dp)
-                    .cornerRadius(2.dp)
-                    .background(color(WidgetPalettes.priority(t.priority))),
-            ) {}
-        }
-    }
-}
-
-/** A step inside a task, tickable right from the widget. */
-@Composable
-private fun StepRow(line: Line.Step, p: WidgetPalette, theme: com.borealis.planner.data.WidgetTheme, context: Context) {
-    val st = line.step
-    Row(
-        GlanceModifier.fillMaxWidth().padding(start = if (line.indent) 46.dp else 34.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Image(
-            ImageProvider(WidgetArt.check(context, st.done, theme, 16f)),
-            contentDescription = if (st.done) "Mark step ${st.title} not done" else "Mark step ${st.title} done",
-            modifier = GlanceModifier
-                .size(26.dp)
-                .padding(5.dp)
-                .clickable(actionRunCallback<ToggleStepAction>(actionParametersOf(WidgetKeys.taskId to line.task.id, WidgetKeys.stepId to st.id))),
-        )
-        Spacer(GlanceModifier.width(4.dp))
         Text(
-            st.title,
-            style = TextStyle(
-                color = color(if (st.done) p.muted else p.text),
-                fontSize = 12.5.sp,
-                textDecoration = if (st.done) TextDecoration.LineThrough else TextDecoration.None,
-            ),
+            s.name,
+            style = TextStyle(color = color(m.palette.text), fontSize = 11.5.sp, fontWeight = FontWeight.Bold),
             maxLines = 1,
             modifier = GlanceModifier.defaultWeight(),
         )
+        Text("${s.left}", style = TextStyle(color = color(withAlpha(s.colorArgb, 0.85f)), fontSize = 10.sp))
     }
-}
-
-// =================================================================== Progress orb
-
-class OrbWidget : GlanceAppWidget() {
-    override val sizeMode: SizeMode = SizeMode.Exact
-
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val store = PlannerStore.get(context)
-        store.ensureFresh()
-        provideContent {
-            val state by store.state.collectAsState()
-            OrbContent(state)
-        }
-    }
-}
-
-class OrbWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = OrbWidget()
 }
 
 @Composable
-private fun OrbContent(state: PlannerState) {
+private fun TaskRow(t: Task, indent: Boolean, m: Model, use24: Boolean) {
     val context = LocalContext.current
-    val size = LocalSize.current
-    val style = state.settings.widget
-    val p = WidgetPalettes.of(style.theme)
-    val today = Day.today()
-    val progress = PlannerLogic.progress(state, today)
-    val next = PlannerLogic.nextUp(state, today, Day.minutesNow())
-    val use24 = DateFormat.is24HourFormat(context)
-    val bg = WidgetArt.background(context, size.width.value, size.height.value, style, progress.fraction, 30f)
-    val ringDp: Dp = (minOf(size.width.value, size.height.value) * 0.58f).coerceIn(48f, 220f).dp
-
-    Box(
-        GlanceModifier
-            .fillMaxSize()
-            .background(ImageProvider(bg), ContentScale.FillBounds)
-            .appWidgetBackground()
-            .clickable(openApp(context)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            GlanceModifier.fillMaxSize().padding(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(GlanceModifier.size(ringDp), contentAlignment = Alignment.Center) {
-                Image(
-                    ImageProvider(WidgetArt.ring(context, ringDp.value, progress.fraction, style.theme, 6f)),
-                    contentDescription = "${progress.done} of ${progress.total} done today",
-                    modifier = GlanceModifier.fillMaxSize(),
-                )
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        if (progress.total > 0 && progress.left == 0) "✓" else "${progress.left}",
-                        style = TextStyle(color = color(p.text), fontSize = (ringDp.value * 0.36f).coerceIn(18f, 56f).sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
-                    )
-                    Text(
-                        when {
-                            progress.total == 0 -> "planned"
-                            progress.left == 0 -> "all done"
-                            else -> "left"
-                        },
-                        style = TextStyle(color = color(p.muted), fontSize = 11.sp, textAlign = TextAlign.Center),
-                    )
-                }
-            }
-            if (size.height >= 120.dp) {
-                Spacer(GlanceModifier.height(6.dp))
-                Text(
-                    next?.let { n -> (n.time?.let { Day.formatTime(it, use24) + " · " } ?: "") + n.title } ?: "Nothing pending",
-                    style = TextStyle(color = color(p.text), fontSize = 11.sp, textAlign = TextAlign.Center),
-                    maxLines = 1,
-                )
-            }
-        }
-    }
-}
-
-// =================================================================== Next up (lock-screen friendly)
-
-class NextUpWidget : GlanceAppWidget() {
-    override val sizeMode: SizeMode = SizeMode.Exact
-
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val store = PlannerStore.get(context)
-        store.ensureFresh()
-        provideContent {
-            val state by store.state.collectAsState()
-            NextUpContent(state)
-        }
-    }
-}
-
-class NextUpWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = NextUpWidget()
-}
-
-@Composable
-private fun NextUpContent(state: PlannerState) {
-    val context = LocalContext.current
-    val size = LocalSize.current
-    val style = state.settings.widget
-    val p = WidgetPalettes.of(style.theme)
-    val today = Day.today()
-    val progress = PlannerLogic.progress(state, today)
-    val next = PlannerLogic.nextUp(state, today, Day.minutesNow())
-    val use24 = DateFormat.is24HourFormat(context)
-    val radius = (size.height.value / 2f).coerceAtMost(26f)
-    val bg = WidgetArt.background(context, size.width.value, size.height.value, style, progress.fraction, radius)
-    val tall = size.height >= 64.dp
-
+    val meta = metaOf(t, m, use24)
     Row(
-        GlanceModifier
-            .fillMaxSize()
-            .background(ImageProvider(bg), ContentScale.FillBounds)
-            .appWidgetBackground()
-            .padding(horizontal = 12.dp),
+        GlanceModifier.fillMaxWidth().padding(start = if (indent) 12.dp else 0.dp, top = 1.dp, bottom = 1.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (next != null) {
-            Image(
-                ImageProvider(WidgetArt.check(context, false, style.theme, 24f)),
-                contentDescription = "Mark ${next.title} done",
-                modifier = GlanceModifier
-                    .size(32.dp)
-                    .padding(4.dp)
-                    .clickable(actionRunCallback<ToggleTaskAction>(actionParametersOf(WidgetKeys.taskId to next.id))),
+        Check(t, m, 19f)
+        Spacer(GlanceModifier.width(3.dp))
+        Column(GlanceModifier.defaultWeight().clickable(openList(context, m.listId))) {
+            Text(
+                t.title,
+                style = TextStyle(
+                    color = color(if (t.done) m.palette.muted else m.palette.text),
+                    fontSize = 14.sp,
+                    fontWeight = if (t.done) FontWeight.Normal else FontWeight.Medium,
+                    textDecoration = if (t.done) TextDecoration.LineThrough else null,
+                ),
+                maxLines = 2,
             )
-        } else {
-            Image(
-                ImageProvider(WidgetArt.check(context, true, style.theme, 24f)),
-                contentDescription = null,
-                modifier = GlanceModifier.size(32.dp).padding(4.dp),
-            )
-        }
-        Spacer(GlanceModifier.width(8.dp))
-        Column(GlanceModifier.defaultWeight().clickable(openApp(context))) {
-            val catName = next?.let { PlannerLogic.rootOf(state, it.categoryId)?.name?.uppercase() }
-            val label = when {
-                next == null && progress.total == 0 -> "NOTHING PLANNED"
-                next == null -> "ALL CLEAR"
-                next.time != null -> "NEXT · " + Day.formatTime(next.time, use24) + (catName?.let { " · $it" } ?: "")
-                else -> "NEXT" + (catName?.let { " · $it" } ?: "")
-            }
-            if (tall || next == null) {
-                Text(label, style = TextStyle(color = color(p.accent), fontSize = 10.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-            }
-            if (next != null) {
+            if (meta.isNotEmpty() && !t.done) {
                 Text(
-                    if (tall) next.title else ((next.time?.let { Day.formatTime(it, use24) + "  " } ?: "") + next.title),
-                    style = TextStyle(color = color(p.text), fontSize = 14.sp, fontWeight = FontWeight.Medium),
+                    meta,
+                    style = TextStyle(color = color(if (overdue(t, m)) EMBER else m.palette.muted), fontSize = 11.sp),
                     maxLines = 1,
                 )
             }
         }
-        if (progress.total > 0 && size.width >= 180.dp) {
-            Spacer(GlanceModifier.width(8.dp))
-            Text(
-                if (progress.left == 0) "${progress.done}/${progress.total}" else "${progress.left} left",
-                style = TextStyle(color = color(p.muted), fontSize = 11.sp, fontWeight = FontWeight.Medium),
-            )
-        }
+        if (!t.done) PriorityTick(t.priority)
+    }
+}
+
+@Composable
+private fun StepRow(s: Line.Step, m: Model) {
+    val context = LocalContext.current
+    Row(
+        GlanceModifier
+            .fillMaxWidth()
+            .padding(start = if (s.indent) 40.dp else 28.dp)
+            .clickable(
+                actionRunCallback<ToggleStepAction>(
+                    actionParametersOf(WidgetKeys.taskId to s.task.id, WidgetKeys.stepId to s.step.id),
+                ),
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            ImageProvider(WidgetArt.check(context, s.step.done, m.palette, 14f)),
+            contentDescription = if (s.step.done) "Mark step not done" else "Mark step done",
+            modifier = GlanceModifier.size(22.dp).padding(4.dp),
+        )
+        Spacer(GlanceModifier.width(2.dp))
+        Text(
+            s.step.title,
+            style = TextStyle(
+                color = color(if (s.step.done) m.palette.muted else withAlpha(m.palette.text, 0.88f)),
+                fontSize = 12.sp,
+                textDecoration = if (s.step.done) TextDecoration.LineThrough else null,
+            ),
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun DoneRow(d: Line.DoneDivider, m: Model) {
+    Row(GlanceModifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "DONE · ${d.count}",
+            style = TextStyle(color = color(m.palette.accent), fontSize = 10.sp, fontWeight = FontWeight.Bold),
+        )
     }
 }

@@ -62,6 +62,7 @@ fun SettingsScreen(
     showToast: (ToastData) -> Unit,
     updates: UpdateController,
     onManageCategories: () -> Unit,
+    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     var pendingRestore by remember { mutableStateOf<String?>(null) }
@@ -84,8 +85,10 @@ fun SettingsScreen(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(start = 18.dp, end = 18.dp, top = top + 16.dp, bottom = bottom + 130.dp),
+            .padding(start = 18.dp, end = 18.dp, top = top + 12.dp, bottom = bottom + 60.dp),
     ) {
+        com.borealis.planner.ui.components.IconOrb(R.drawable.ic_chevron_left, "Back", onClick = onBack, size = 42.dp)
+        Spacer(Modifier.height(16.dp))
         Eyebrow("Preferences", color = Aurora.Glacier)
         Spacer(Modifier.height(8.dp))
         Text("Settings", style = MaterialTheme.typography.displayMedium, color = Aurora.Frost)
@@ -93,8 +96,8 @@ fun SettingsScreen(
         Group("Organise") {
             val tops = com.borealis.planner.data.PlannerLogic.topCategories(state)
             SettingRow(
-                "Categories",
-                if (tops.isEmpty()) "Group tasks into categories and subcategories, like Uni › BIO101."
+                "Lists",
+                if (tops.isEmpty()) "Group tasks into lists and subcategories, like Uni › BIO101."
                 else tops.joinToString(" · ") { it.name } + " · ${state.categories.size - tops.size} subcategories",
                 icon = R.drawable.ic_folder,
                 iconTint = Aurora.Borealis,
@@ -127,11 +130,9 @@ fun SettingsScreen(
             SettingRow("Haptics", "Gentle taps when you tick, swipe and switch.", icon = R.drawable.ic_sparkle, iconTint = Aurora.Ion) {
                 AuroraSwitch(s.haptics) { v -> store.settings { it.copy(haptics = v) } }
             }
-            Divider()
-            SettingRow("Calm sky", "Hold the aurora still to save battery.", icon = R.drawable.ic_moon, iconTint = Aurora.Ion) {
-                AuroraSwitch(s.calmSky) { v -> store.settings { it.copy(calmSky = v) } }
-            }
         }
+
+        WidgetSettings(state, store, showToast)
 
         Group("Alarms & reminders") {
             StatusRow(

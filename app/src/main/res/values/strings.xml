@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Borealis</string>
-    <string name="widget_today_name">Today checklist</string>
-    <string name="widget_today_desc">Tick off today\'s or tomorrow\'s tasks right from the home screen.</string>
-    <string name="widget_orb_name">Progress orb</string>
-    <string name="widget_orb_desc">How much of today is left, at a glance.</string>
-    <string name="widget_next_name">Next up</string>
-    <string name="widget_next_desc">Your next task. Slim enough for the lock screen.</string>
+    <string name="widget_large_name">List · Large</string>
+    <string name="widget_large_desc">A whole list or today, grouped by subcategory, with steps you can tick.</string>
+    <string name="widget_medium_name">List · Medium</string>
+    <string name="widget_medium_desc">Progress on the left, your next items on the right.</string>
+    <string name="widget_small_name">List · Small</string>
+    <string name="widget_small_desc">A compact checklist for one list.</string>
+    <string name="widget_strip_name">List · Strip</string>
+    <string name="widget_strip_desc">Just the next thing to do. Tick it and the next one appears.</string>
     <string name="channel_alarms">Task alarms</string>
     <string name="channel_alarms_desc">Rings until you respond, like a clock alarm.</string>
     <string name="channel_reminders">Task reminders</string>

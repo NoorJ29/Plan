@@ -88,8 +88,15 @@ class PlannerStore private constructor(private val app: Context) {
     /** Makes sure repeating tasks exist on a day you are looking at. */
     fun ensureDay(day: Long) {
         val today = Day.today()
-        if (day < today) return
+        if (day < today || !Day.isDated(day)) return
         update { PlannerLogic.generate(it, listOf(day)) }
+    }
+
+    /** Makes sure repeating tasks exist on each of [days]. */
+    fun ensureDays(days: List<Long>) {
+        val today = Day.today()
+        val list = days.filter { it >= today && Day.isDated(it) }
+        if (list.isNotEmpty()) update { PlannerLogic.generate(it, list) }
     }
 
     // -------------------------------------------------------------- actions
@@ -171,6 +178,30 @@ class PlannerStore private constructor(private val app: Context) {
     fun cycleWidgetCategory(appWidgetId: Int) = update { PlannerLogic.cycleWidgetCategory(it, appWidgetId) }
 
     fun toggleCollapsed(key: String) = update { PlannerLogic.toggleCollapsed(it, key) }
+
+    fun setWidgetList(appWidgetId: Int, listId: String?) = update { PlannerLogic.setWidgetList(it, appWidgetId, listId) }
+
+    fun clearDone(listId: String) = update { PlannerLogic.clearDone(it, listId) }
+
+    /**
+     * Adds a quick item straight into a list. It has no date unless the text says one
+     * ("Essay tomorrow 5pm !!"); a time on its own means today.
+     */
+    fun addToList(text: String, categoryId: String?): Boolean {
+        val p = QuickParse.parse(text)
+        if (p.title.isBlank()) return false
+        val day = p.dayOffset?.let { today + it } ?: if (p.time != null) today else Day.SOMEDAY
+        val draft = TaskDraft(
+            title = p.title,
+            day = day,
+            time = p.time,
+            priority = p.priority ?: Priority.NONE,
+            alert = if (p.time != null) AlertType.REMINDER else AlertType.NONE,
+            categoryId = categoryId,
+        )
+        update { PlannerLogic.add(it, draft, today) }
+        return true
+    }
 
     // -------------------------------------------------------------- backup
 

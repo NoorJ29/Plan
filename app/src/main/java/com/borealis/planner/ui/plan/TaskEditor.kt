@@ -147,7 +147,8 @@ fun TaskEditorSheet(
 
     val parsed = remember(title, isNew) { if (isNew) QuickParse.parse(title) else QuickParse.Result(title) }
     val effDay = dayOverride ?: parsed.dayOffset?.let { today + it } ?: baseDay
-    val effTime = if (timeSet) time else parsed.time
+    val undated = !Day.isDated(effDay)
+    val effTime = if (undated) null else if (timeSet) time else parsed.time
     val effPriority = if (prioritySet) priority else parsed.priority ?: Priority.NONE
     val effAlert = when {
         effTime == null -> AlertType.NONE
@@ -188,19 +189,19 @@ fun TaskEditorSheet(
             alert = effAlert,
             alertLead = if (effAlert == AlertType.NONE) 0 else lead,
             subtasks = steps.toList() + if (pendingStep.isNotEmpty()) listOf(Subtask(title = pendingStep)) else emptyList(),
-            repeat = repeat,
+            repeat = if (undated) Repeat.NONE else repeat,
             weekdays = weekdays,
             categoryId = finalCategory,
         )
         if (existing == null) {
             store.add(draft)
-            val whenText = Day.label(effDay, today)
+            val whenText = if (undated) (PlannerLogic.category(store.current, finalCategory)?.name ?: "Inbox") else Day.label(effDay, today)
             val alertText = when {
                 effTime == null || effAlert == AlertType.NONE -> ""
                 effAlert == AlertType.ALARM -> " · alarm at ${Day.formatTime(effTime, use24)}"
                 else -> " · reminder at ${Day.formatTime(effTime, use24)}"
             }
-            val where = PlannerLogic.pathLabel(store.current, finalCategory)?.let { " · $it" } ?: ""
+            val where = if (undated) "" else PlannerLogic.pathLabel(store.current, finalCategory)?.let { " · $it" } ?: ""
             showToast(ToastData("Added to $whenText$where$alertText"))
         } else {
             store.edit(existing.id, draft, allUpcoming)
@@ -307,7 +308,7 @@ fun TaskEditorSheet(
                             parsed.priority?.let { add("${it.label.lowercase()} priority") }
                             if (!categorySet) {
                                 tagMatch?.let { add(PlannerLogic.pathLabel(state, it.id) ?: it.name) }
-                                newTagName?.let { add("new category $it") }
+                                newTagName?.let { add("new list $it") }
                             }
                         }.joinToString(" · ", prefix = "Got it: "),
                         style = MaterialTheme.typography.bodySmall,
@@ -334,16 +335,25 @@ fun TaskEditorSheet(
             )
             Hairline()
 
-            Label("Category")
+            Label("List")
             CategoryPicker(state, store, effCategory) { categorySet = true; categoryId = it }
 
             Label("When")
             ChipRow {
                 GlassChip("Today", effDay == today, { dayOverride = today }, icon = R.drawable.ic_sun)
                 GlassChip("Tomorrow", effDay == today + 1, { dayOverride = today + 1 }, icon = R.drawable.ic_moon)
-                val other = effDay != today && effDay != today + 1
+                val other = effDay != today && effDay != today + 1 && undated.not()
                 GlassChip(if (other) Day.label(effDay, today) else "Pick date", other, { picker = Picker.DATE }, icon = R.drawable.ic_calendar)
+                GlassChip("No date", undated, { dayOverride = Day.SOMEDAY }, icon = R.drawable.ic_layers, accent = Aurora.Ion)
             }
+            if (undated) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Stays in its list until you give it a day. Pick a day to add a time or an alarm.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Aurora.Haze,
+                )
+            } else {
             Spacer(Modifier.height(8.dp))
             ChipRow {
                 GlassChip(
@@ -362,6 +372,9 @@ fun TaskEditorSheet(
                 }
             }
 
+            }
+
+            if (!undated) {
             Label("Alert")
             if (effTime == null) {
                 Text(
@@ -401,6 +414,8 @@ fun TaskEditorSheet(
                 }
             }
 
+            }
+
             Label("Priority")
             ChipRow {
                 Priority.entries.forEach { p ->
@@ -414,6 +429,7 @@ fun TaskEditorSheet(
                 }
             }
 
+            if (!undated) {
             Label("Repeat")
             ChipRow {
                 Repeat.entries.forEach { r ->
@@ -436,10 +452,11 @@ fun TaskEditorSheet(
             if (repeat != Repeat.NONE && (isNew || series == null)) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Each repeat appears on its day, ready to tick off. Unfinished repeats show up in your recap, not as leftovers.",
+                    "Each repeat appears on its day, ready to tick off. Unfinished repeats don't pile up as leftovers.",
                     style = MaterialTheme.typography.bodySmall,
                     color = Aurora.Haze,
                 )
+            }
             }
             if (existing?.isRecurring == true) {
                 Label("Apply changes to")
@@ -517,7 +534,11 @@ fun TaskEditorSheet(
             GlowButton(
                 text = if (isNew) {
                     val l = Day.label(effDay, today)
-                    "Add to " + if (effDay in (today - 1)..(today + 1)) l.lowercase() else l
+                    when {
+                        undated -> "Add to " + (PlannerLogic.category(state, effCategory)?.name ?: newTagName ?: "Inbox")
+                        effDay in (today - 1)..(today + 1) -> "Add to " + l.lowercase()
+                        else -> "Add to $l"
+                    }
                 } else "Save changes",
                 onClick = { save() },
                 enabled = canSave,
@@ -528,7 +549,7 @@ fun TaskEditorSheet(
     }
 
     when (picker) {
-        Picker.DATE -> DateDialog(initial = effDay, onDismiss = { picker = null }, onPick = { dayOverride = it })
+        Picker.DATE -> DateDialog(initial = if (undated) today else effDay, onDismiss = { picker = null }, onPick = { dayOverride = it })
         Picker.TIME -> TimeDialog(initial = effTime, use24 = use24, onDismiss = { picker = null }, onPick = {
             timeSet = true
             time = it

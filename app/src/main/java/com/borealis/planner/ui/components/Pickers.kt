@@ -118,7 +118,7 @@ fun ConfirmRepeatDelete(onJustThis: () -> Unit, onWhole: () -> Unit, onDismiss: 
         title = { Text("Delete a repeating task", style = MaterialTheme.typography.titleLarge) },
         text = {
             Text(
-                "Remove only this day, or stop it repeating from today on? Finished days stay in your recap.",
+                "Remove only this day, or stop it repeating from today on? Days you already ticked off stay done.",
                 color = Aurora.Mist,
             )
         },

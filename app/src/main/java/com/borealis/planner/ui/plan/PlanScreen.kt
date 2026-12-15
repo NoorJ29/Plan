@@ -79,6 +79,7 @@ import com.borealis.planner.ui.components.ConfirmRepeatDelete
 import com.borealis.planner.ui.components.DateDialog
 import com.borealis.planner.ui.components.Eyebrow
 import com.borealis.planner.ui.components.GlowButton
+import com.borealis.planner.ui.components.IconOrb
 import com.borealis.planner.ui.components.PillButton
 import com.borealis.planner.ui.components.SectionHeader
 import com.borealis.planner.ui.components.ToastData
@@ -99,19 +100,19 @@ fun PlanScreen(
     onSelectDay: (Long) -> Unit,
     onAdd: (String?) -> Unit,
     onEdit: (String) -> Unit,
-    onManageCategories: () -> Unit,
+    onOpenList: (String) -> Unit,
+    onOpenSettings: () -> Unit,
     store: PlannerStore,
     showToast: (ToastData) -> Unit,
     topBanner: (@Composable () -> Unit)? = null,
 ) {
-    LaunchedEffect(day) { store.ensureDay(day) }
-    val tops = remember(state.categories) { PlannerLogic.topCategories(state) }
-    var filterCat by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(tops) { if (filterCat != null && tops.none { it.id == filterCat }) filterCat = null }
-    val passes: (Task) -> Boolean = { t -> filterCat == null || PlannerLogic.inCategory(state, t, filterCat!!) }
-    val open = remember(state, day, filterCat) { PlannerLogic.openOn(state, day).filter(passes) }
-    val done = remember(state, day, filterCat) { PlannerLogic.doneOn(state, day).filter(passes) }
-    val missed = remember(state, day, today, filterCat) { if (day == today) PlannerLogic.missed(state, today).filter(passes) else emptyList() }
+    LaunchedEffect(day, today) {
+        if (day != today && day != today + 1) onSelectDay(today)
+        store.ensureDay(day)
+    }
+    val open = remember(state, day) { PlannerLogic.openOn(state, day) }
+    val done = remember(state, day) { PlannerLogic.doneOn(state, day) }
+    val missed = remember(state, day, today) { if (day == today) PlannerLogic.missed(state, today) else emptyList() }
     val dayTasks = remember(state, day) { PlannerLogic.dayTasks(state, day) }
     val progress = PlannerLogic.progress(state, day)
     val grouped = state.settings.groupByCategory && state.categories.isNotEmpty()
@@ -167,20 +168,16 @@ fun PlanScreen(
                 item(key = "banner") { topBanner() }
             }
             item(key = "header") {
-                PlanHeader(state, today, day, progress, dayTasks, missed.size, now, use24)
+                PlanHeader(state, today, day, progress, dayTasks, missed.size, now, use24, onOpenSettings)
             }
             item(key = "switcher") {
                 DaySwitcher(today, day, onSelectDay, Modifier.padding(top = 20.dp, bottom = 4.dp))
             }
-            item(key = "categories") {
-                CategoryBar(
-                    state = state,
-                    day = day,
-                    selected = filterCat,
-                    onPick = { filterCat = it },
-                    onManage = onManageCategories,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
+            if (day == today && now >= 17 * 60) {
+                item(key = "evening") {
+                    val tomorrowCount = PlannerLogic.dayTasks(state, today + 1).size
+                    EveningCard(tomorrowCount, PlannerLogic.undated(state).size, open.size) { onSelectDay(today + 1) }
+                }
             }
             if (missed.isNotEmpty()) {
                 item(key = "missed-header") {
@@ -209,22 +206,7 @@ fun PlanScreen(
                 }
             }
             if (open.isEmpty() && done.isEmpty() && missed.isEmpty()) {
-                if (filterCat != null) {
-                    item(key = "empty-filter") {
-                        val name = PlannerLogic.category(state, filterCat)?.name ?: ""
-                        Column(Modifier.padding(top = 16.dp).fillMaxWidth().glass(RoundedCornerShape(22.dp), veil = 0.4f).padding(20.dp)) {
-                            Text("Nothing in $name for ${Day.label(day, today).lowercase()}", style = MaterialTheme.typography.titleMedium, color = Aurora.Frost)
-                            Spacer(Modifier.height(12.dp))
-                            Row {
-                                PillButton("Add to $name", { onAdd(filterCat) }, icon = R.drawable.ic_add, tone = Tone.Accent)
-                                Spacer(Modifier.width(8.dp))
-                                PillButton("Show all", { filterCat = null })
-                            }
-                        }
-                    }
-                } else {
-                    item(key = "empty") { EmptyDay(day, today) { onAdd(null) } }
-                }
+                item(key = "empty") { EmptyDay(day, today) { onAdd(null) } }
             }
             if (open.isNotEmpty()) {
                 item(key = "open-header") {
@@ -239,7 +221,7 @@ fun PlanScreen(
                     ) {
                         if (state.categories.isNotEmpty()) {
                             Text(
-                                if (grouped) "By time" else "By category",
+                                if (grouped) "By time" else "By list",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = Aurora.Mist,
                                 modifier = Modifier
@@ -262,7 +244,7 @@ fun PlanScreen(
                         item(key = "g-$key") {
                             val all = dayInGroup(g.category?.id)
                             CategoryHeader(
-                                name = g.category?.name ?: "No category",
+                                name = g.category?.name ?: "Inbox",
                                 color = color,
                                 open = g.tasks.size,
                                 done = all.count { it.done },
@@ -270,6 +252,7 @@ fun PlanScreen(
                                 collapsed = isCollapsed,
                                 onToggle = { store.toggleCollapsed(key) },
                                 onAdd = { onAdd(g.category?.id) },
+                                onOpen = { onOpenList(g.category?.id ?: PlannerLogic.INBOX) },
                                 modifier = Modifier.animateItem(),
                             )
                         }
@@ -336,7 +319,7 @@ fun PlanScreen(
             }
         }
 
-        AddOrb({ onAdd(filterCat) }, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = bottom + 92.dp))
+        AddOrb({ onAdd(null) }, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = bottom + 92.dp))
         Celebration(celebrate, Modifier.fillMaxSize())
     }
 
@@ -359,37 +342,6 @@ fun PlanScreen(
 
 // ================================================================== categories
 
-/** Filter chips: All, then each category with today's open count, then a button to manage them. */
-@Composable
-private fun CategoryBar(
-    state: PlannerState,
-    day: Long,
-    selected: String?,
-    onPick: (String?) -> Unit,
-    onManage: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val tops = PlannerLogic.topCategories(state)
-    Row(
-        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (tops.isEmpty()) {
-            GlassChip("Add categories", false, onManage, icon = R.drawable.ic_folder, accent = Aurora.Borealis)
-            Text("e.g. Uni › BIO101, Work, Home", style = MaterialTheme.typography.bodySmall, color = Aurora.Haze)
-            return@Row
-        }
-        GlassChip("All", selected == null, { onPick(null) })
-        val dayOpen = state.tasks.filter { it.day == day && it.isOpen }
-        tops.forEach { c ->
-            val n = dayOpen.count { PlannerLogic.inCategory(state, it, c.id) }
-            GlassChip(if (n > 0) "${c.name} · $n" else c.name, selected == c.id, { onPick(if (selected == c.id) null else c.id) }, icon = R.drawable.ic_folder, accent = categoryColor(c.color))
-        }
-        GlassChip("Edit", false, onManage, icon = R.drawable.ic_edit)
-    }
-}
-
 @Composable
 private fun CategoryHeader(
     name: String,
@@ -400,6 +352,7 @@ private fun CategoryHeader(
     collapsed: Boolean,
     onToggle: () -> Unit,
     onAdd: () -> Unit,
+    onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberHaptics()
@@ -408,7 +361,7 @@ private fun CategoryHeader(
             .fillMaxWidth()
             .padding(top = 12.dp, bottom = 4.dp)
             .clip(RoundedCornerShape(16.dp))
-            .clickable { haptics.tick(); onToggle() }
+            .clickable { haptics.tick(); onOpen() }
             .padding(start = 6.dp, end = 0.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -432,12 +385,17 @@ private fun CategoryHeader(
             Modifier.size(40.dp).clip(CircleShape).clickable { haptics.tick(); onAdd() },
             contentAlignment = Alignment.Center,
         ) { Icon(painterResource(R.drawable.ic_add), "Add a task to $name", tint = Aurora.Mist, modifier = Modifier.size(18.dp)) }
-        Icon(
-            painterResource(if (collapsed) R.drawable.ic_chevron_right else R.drawable.ic_chevron_down),
-            if (collapsed) "Show $name" else "Fold $name",
-            tint = Aurora.Haze,
-            modifier = Modifier.padding(end = 8.dp).size(18.dp),
-        )
+        Box(
+            Modifier.size(40.dp).clip(CircleShape).clickable { haptics.tick(); onToggle() },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painterResource(if (collapsed) R.drawable.ic_chevron_right else R.drawable.ic_chevron_down),
+                if (collapsed) "Show $name" else "Fold $name",
+                tint = Aurora.Haze,
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }
 
@@ -465,6 +423,7 @@ private fun PlanHeader(
     missedCount: Int,
     now: Int,
     use24: Boolean,
+    onOpenSettings: () -> Unit,
 ) {
     val next = if (day == today) PlannerLogic.nextUp(state, today, now) else null
     val label = Day.label(day, today)
@@ -522,8 +481,11 @@ private fun PlanHeader(
     }
 
     Column(Modifier.fillMaxWidth()) {
-        Eyebrow(Day.eyebrow(day), color = if (day == today) Aurora.Borealis else Aurora.Mist)
-        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Eyebrow(Day.eyebrow(day), color = if (day == today) Aurora.Borealis else Aurora.Mist, modifier = Modifier.weight(1f))
+            IconOrb(R.drawable.ic_settings, "Settings", onClick = onOpenSettings, size = 40.dp)
+        }
+        Spacer(Modifier.height(4.dp))
         Text(
             headline,
             style = TextStyle(
@@ -545,81 +507,48 @@ private fun PlanHeader(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        if (day == today || dayTasks.any { it.time != null }) {
-            DayHorizon(dayTasks, isToday = day == today, isPast = day < today, now = now, use24 = use24, modifier = Modifier.padding(top = 18.dp))
+        if (progress.total > 0) {
+            Spacer(Modifier.height(14.dp))
+            Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.08f))) {
+                Box(
+                    Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(progress.fraction.coerceIn(0.02f, 1f))
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(Brush.horizontalGradient(listOf(Aurora.Borealis, Aurora.Glacier, Aurora.Ion))),
+                )
+            }
         }
     }
 }
 
-/**
- * The day as a horizon line: every timed task is a point of light on it,
- * green when done, amber when its time passed undone, white when still ahead.
- */
+/** After 5 pm: a nudge to set up tomorrow before the day ends. */
 @Composable
-private fun DayHorizon(tasks: List<Task>, isToday: Boolean, isPast: Boolean, now: Int, use24: Boolean, modifier: Modifier = Modifier) {
-    val timed = tasks.filter { it.time != null }
-    val startH = minOf(6, (timed.minOfOrNull { it.time ?: 0 } ?: 6 * 60) / 60)
-    val endH = maxOf(23, ((timed.maxOfOrNull { it.time ?: 0 } ?: 0) / 60) + 1).coerceAtMost(24)
-    val span = ((endH - startH) * 60).coerceAtLeast(60).toFloat()
-    val pulse by rememberInfiniteTransition(label = "now").animateFloat(
-        0.4f, 1f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "nowPulse",
-    )
-
-    Column(modifier.fillMaxWidth()) {
-        Canvas(
-            Modifier
-                .fillMaxWidth()
-                .height(34.dp),
-        ) {
-            val y = size.height * 0.5f
-            fun xOf(min: Int) = ((min - startH * 60) / span).coerceIn(0f, 1f) * size.width
-            drawLine(
-                Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.05f))),
-                Offset(0f, y), Offset(size.width, y), strokeWidth = 1.5.dp.toPx(), cap = StrokeCap.Round,
+private fun EveningCard(tomorrowCount: Int, undatedCount: Int, leftToday: Int, onPlan: () -> Unit) {
+    Row(
+        Modifier
+            .padding(top = 14.dp)
+            .fillMaxWidth()
+            .glass(RoundedCornerShape(22.dp), tint = Aurora.Ion, veil = 0.42f)
+            .clickable(onClick = onPlan)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(R.drawable.ic_moon), null, tint = Aurora.Ion, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Plan tomorrow", style = MaterialTheme.typography.titleMedium, color = Aurora.Frost)
+            Text(
+                buildList {
+                    add(if (tomorrowCount == 0) "Nothing planned yet" else "$tomorrowCount planned")
+                    if (leftToday > 0) add("$leftToday still open today")
+                    if (undatedCount > 0) add("$undatedCount waiting in lists")
+                }.joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = Aurora.Mist,
             )
-            for (h in startH..endH) {
-                if (h % 3 != 0) continue
-                val x = xOf(h * 60)
-                drawLine(Color.White.copy(alpha = 0.18f), Offset(x, y - 4.dp.toPx()), Offset(x, y + 4.dp.toPx()), 1.dp.toPx())
-            }
-            if (isToday) {
-                val nx = xOf(now)
-                drawLine(
-                    Brush.horizontalGradient(listOf(Aurora.Borealis.copy(alpha = 0.0f), Aurora.Borealis.copy(alpha = 0.7f)), startX = 0f, endX = nx),
-                    Offset(0f, y), Offset(nx, y), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round,
-                )
-            }
-            for (t in timed) {
-                val tm = t.time ?: continue
-                val x = xOf(tm)
-                val late = !t.done && (isPast || (isToday && tm < now))
-                val c = when {
-                    t.done -> Aurora.Borealis
-                    late -> Aurora.Ember
-                    t.priority == Priority.HIGH -> Aurora.Flare
-                    else -> Aurora.Frost
-                }
-                val r = (3.5f + t.priority.weight * 0.7f).dp.toPx()
-                drawCircle(Brush.radialGradient(listOf(c.copy(alpha = 0.55f), Color.Transparent), center = Offset(x, y), radius = r * 3.2f), radius = r * 3.2f, center = Offset(x, y))
-                drawCircle(c, radius = r, center = Offset(x, y))
-            }
-            if (isToday) {
-                val nx = xOf(now)
-                drawLine(
-                    Brush.verticalGradient(listOf(Color.Transparent, Aurora.Borealis, Color.Transparent)),
-                    Offset(nx, 0f), Offset(nx, size.height), strokeWidth = 2.dp.toPx(),
-                )
-                drawCircle(Aurora.Borealis.copy(alpha = 0.35f * pulse), radius = 9.dp.toPx(), center = Offset(nx, y))
-                drawCircle(Aurora.Borealis, radius = 3.dp.toPx(), center = Offset(nx, y))
-            }
         }
-        Row(Modifier.fillMaxWidth()) {
-            Text(Day.formatTime(startH * 60, use24), style = Readout, color = Aurora.Haze)
-            Spacer(Modifier.weight(1f))
-            if (isToday) Text("now ${Day.formatTime(now, use24)}", style = Readout, color = Aurora.Borealis)
-            Spacer(Modifier.weight(1f))
-            Text(Day.formatTime((endH * 60).coerceAtMost(23 * 60 + 59), use24), style = Readout, color = Aurora.Haze)
-        }
+        Icon(painterResource(R.drawable.ic_chevron_right), null, tint = Aurora.Mist, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -628,11 +557,7 @@ private fun DayHorizon(tasks: List<Task>, isToday: Boolean, isPast: Boolean, now
 @Composable
 private fun DaySwitcher(today: Long, day: Long, onSelect: (Long) -> Unit, modifier: Modifier = Modifier) {
     var picking by remember { mutableStateOf(false) }
-    val index = when (day) {
-        today -> 0
-        today + 1 -> 1
-        else -> 2
-    }
+    val index = if (day == today + 1) 1 else 0
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -640,7 +565,7 @@ private fun DaySwitcher(today: Long, day: Long, onSelect: (Long) -> Unit, modifi
             .glass(RoundedCornerShape(18.dp), veil = 0.45f)
             .padding(4.dp),
     ) {
-        val seg = maxWidth / 3
+        val seg = maxWidth / 2
         val x by animateDpAsState(seg * index, spring(dampingRatio = 0.72f, stiffness = 480f), label = "seg")
         val shape = RoundedCornerShape(14.dp)
         Box(
@@ -655,7 +580,6 @@ private fun DaySwitcher(today: Long, day: Long, onSelect: (Long) -> Unit, modifi
         Row(Modifier.fillMaxSize()) {
             Segment("Today", R.drawable.ic_sun, index == 0) { onSelect(today) }
             Segment("Tomorrow", R.drawable.ic_moon, index == 1) { onSelect(today + 1) }
-            Segment(if (index == 2) Day.short(day) else "Pick day", R.drawable.ic_calendar, index == 2) { picking = true }
         }
     }
     if (picking) {

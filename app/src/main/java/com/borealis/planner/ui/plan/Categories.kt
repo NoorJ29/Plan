@@ -138,11 +138,11 @@ fun CategoryPicker(state: PlannerState, store: PlannerStore, selected: String?, 
     var adding by remember { mutableStateOf<String?>(null) } // "" = new category, otherwise parent id
     Column {
         CatChipRow {
-            GlassChip("None", selected == null, { onSelect(null) })
+            GlassChip("Inbox", selected == null, { onSelect(null) })
             tops.forEach { c ->
                 GlassChip(c.name, root?.id == c.id, { onSelect(c.id) }, icon = R.drawable.ic_folder, accent = categoryColor(c.color))
             }
-            GlassChip("New category", false, { adding = "" }, icon = R.drawable.ic_add)
+            GlassChip("New list", false, { adding = "" }, icon = R.drawable.ic_add)
         }
         if (root != null) {
             val subs = PlannerLogic.subcategories(state, root.id)
@@ -160,7 +160,7 @@ fun CategoryPicker(state: PlannerState, store: PlannerStore, selected: String?, 
         if (parent != null) {
             Spacer(Modifier.height(8.dp))
             InlineNameField(
-                placeholder = if (parent.isEmpty()) "Category name, e.g. Uni" else "Subcategory in ${root?.name ?: ""}, e.g. BIO101",
+                placeholder = if (parent.isEmpty()) "List name, e.g. Uni" else "Subcategory in ${root?.name ?: ""}, e.g. BIO101",
                 onSubmit = { name ->
                     val c = store.addCategory(name, parent.ifEmpty { null })
                     if (c != null) onSelect(c.id)
@@ -222,22 +222,22 @@ fun CategoryManagerSheet(state: PlannerState, store: PlannerStore, onDismiss: ()
         ) {
             Eyebrow("Organise", color = Aurora.Borealis)
             Spacer(Modifier.height(6.dp))
-            Text("Categories", style = MaterialTheme.typography.headlineMedium, color = Aurora.Frost)
+            Text("Lists", style = MaterialTheme.typography.headlineMedium, color = Aurora.Frost)
             Spacer(Modifier.height(6.dp))
             Text(
-                "Sort tasks into categories, and categories into subcategories, like Uni › BIO101 or Home › Groceries. Tap a colour dot to change it. Tip: type #name in a new task to file it straight away.",
+                "Sort tasks into lists, and lists into subcategories, like Uni › BIO101 or Home › Groceries. Tap a colour dot to change it. Tip: type #name in a new task to file it straight away.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Aurora.Mist,
             )
             Spacer(Modifier.height(16.dp))
             if (addingTop) {
-                InlineNameField("New category, e.g. Uni", onSubmit = { store.addCategory(it); addingTop = false }, onCancel = { addingTop = false })
+                InlineNameField("New list, e.g. Uni", onSubmit = { store.addCategory(it); addingTop = false }, onCancel = { addingTop = false })
             } else {
-                PillButton("New category", { addingTop = true }, icon = R.drawable.ic_add, tone = Tone.Accent)
+                PillButton("New list", { addingTop = true }, icon = R.drawable.ic_add, tone = Tone.Accent)
             }
             Spacer(Modifier.height(14.dp))
             if (tops.isEmpty()) {
-                Text("No categories yet.", style = MaterialTheme.typography.bodyMedium, color = Aurora.Haze)
+                Text("No lists yet.", style = MaterialTheme.typography.bodyMedium, color = Aurora.Haze)
             }
             tops.forEachIndexed { i, c ->
                 val color = categoryColor(c.color)
@@ -278,13 +278,13 @@ fun CategoryManagerSheet(state: PlannerState, store: PlannerStore, onDismiss: ()
                     }
                     if (renaming == c.id) {
                         Spacer(Modifier.height(8.dp))
-                        InlineNameField("Category name", initial = c.name, actionLabel = "Save", onSubmit = { store.renameCategory(c.id, it); renaming = null }, onCancel = { renaming = null })
+                        InlineNameField("List name", initial = c.name, actionLabel = "Save", onSubmit = { store.renameCategory(c.id, it); renaming = null }, onCancel = { renaming = null })
                     }
                     if (confirmDelete == c.id) {
                         Spacer(Modifier.height(8.dp))
                         DeleteConfirm(
                             "Delete ${c.name}?" + if (subs.isNotEmpty()) " Its subcategories go too." else "",
-                            "Its tasks stay, without a category.",
+                            "Its tasks move to the Inbox.",
                             onDelete = { store.deleteCategory(c.id); confirmDelete = null },
                             onKeep = { confirmDelete = null },
                         )

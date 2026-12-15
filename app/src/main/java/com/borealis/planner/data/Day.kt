@@ -9,6 +9,14 @@ import java.util.Locale
 
 /** Helpers around epoch-day numbers, which is how every task stores its date. */
 object Day {
+    /**
+     * The "day" of a task that sits in a list with no date yet. It is far in the future, so
+     * it never counts as missed, never shows on a day, and sorts after every dated task.
+     */
+    const val SOMEDAY: Long = 1_000_000L
+
+    fun isDated(day: Long): Boolean = day < SOMEDAY
+
     fun today(): Long = LocalDate.now().toEpochDay()
 
     fun date(day: Long): LocalDate = LocalDate.ofEpochDay(day)
@@ -26,7 +34,7 @@ object Day {
 
     fun minutesNow(): Int = LocalTime.now().let { it.hour * 60 + it.minute }
 
-    fun label(day: Long, today: Long): String = when (day - today) {
+    fun label(day: Long, today: Long): String = if (!isDated(day)) "No date" else when (day - today) {
         0L -> "Today"
         1L -> "Tomorrow"
         -1L -> "Yesterday"
@@ -34,7 +42,7 @@ object Day {
     }
 
     /** "Mon 26" */
-    fun short(day: Long): String =
+    fun short(day: Long): String = if (!isDated(day)) "No date" else
         date(day).format(DateTimeFormatter.ofPattern("EEE d", Locale.getDefault()))
 
     /** "TUESDAY · 27 OCT" */

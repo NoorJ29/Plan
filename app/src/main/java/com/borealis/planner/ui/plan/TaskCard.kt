@@ -96,8 +96,9 @@ fun TaskCard(
     category: String? = null,
     categoryTint: Color? = null,
     indent: Dp = 0.dp,
+    showDay: Boolean = false,
 ) {
-    val forward = if (task.day < today) today else task.day + 1
+    val forward = if (task.day < today || !Day.isDated(task.day)) today else task.day + 1
     val forwardLabel = when (forward) {
         today -> "Today"
         today + 1 -> "Tomorrow"
@@ -114,7 +115,7 @@ fun TaskCard(
     }
 
     SwipeBox(left = left, right = right, modifier = modifier.padding(start = indent, top = 5.dp, bottom = 5.dp)) {
-        CardBody(task, mode, today, use24, nowMinutes, expanded, onExpand, cb, forward, forwardLabel, category, categoryTint)
+        CardBody(task, mode, today, use24, nowMinutes, expanded, onExpand, cb, forward, forwardLabel, category, categoryTint, showDay)
     }
 }
 
@@ -132,6 +133,7 @@ private fun CardBody(
     forwardLabel: String,
     category: String?,
     categoryTint: Color?,
+    showDay: Boolean,
 ) {
     val tint = when {
         mode == CardMode.Missed -> Aurora.Ember
@@ -179,7 +181,7 @@ private fun CardBody(
                     maxLines = if (expanded) 5 else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                MetaRow(task, use24, overdue, mode, category, categoryTint)
+                MetaRow(task, use24, overdue, mode, category, categoryTint, if (showDay) today else null)
             }
             if (task.priority != Priority.NONE && !task.done) {
                 Spacer(Modifier.width(10.dp))
@@ -194,8 +196,13 @@ private fun CardBody(
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun MetaRow(task: Task, use24: Boolean, overdue: Boolean, mode: CardMode, category: String?, categoryTint: Color?) {
+private fun MetaRow(task: Task, use24: Boolean, overdue: Boolean, mode: CardMode, category: String?, categoryTint: Color?, dayOf: Long?) {
     val items = ArrayList<@Composable () -> Unit>()
+    if (dayOf != null && Day.isDated(task.day) && !task.done) {
+        val late = task.day < dayOf
+        val label = if (late) "Overdue · " + Day.label(task.day, dayOf) else Day.label(task.day, dayOf)
+        items += { MetaBit(R.drawable.ic_calendar, label, if (late) Aurora.Ember else if (task.day == dayOf) Aurora.Borealis else Aurora.Glacier) }
+    }
     if (category != null) {
         val c = categoryTint ?: Aurora.Mist
         items += {
@@ -322,8 +329,13 @@ private fun Expanded(task: Task, mode: CardMode, today: Long, cb: CardCallbacks,
                 }
                 CardMode.Open -> {
                     PillButton("Edit", { cb.edit(task) }, icon = R.drawable.ic_edit, tone = Tone.Accent)
-                    PillButton(forwardLabel, { cb.move(task, forward) }, icon = R.drawable.ic_moon)
-                    if (task.day > today) PillButton("Do today", { cb.move(task, today) }, icon = R.drawable.ic_sun)
+                    if (!Day.isDated(task.day)) {
+                        PillButton("Do today", { cb.move(task, today) }, icon = R.drawable.ic_sun)
+                        PillButton("Tomorrow", { cb.move(task, today + 1) }, icon = R.drawable.ic_moon)
+                    } else {
+                        PillButton(forwardLabel, { cb.move(task, forward) }, icon = R.drawable.ic_moon)
+                        if (task.day > today) PillButton("Do today", { cb.move(task, today) }, icon = R.drawable.ic_sun)
+                    }
                     PillButton("Delete", { cb.delete(task) }, icon = R.drawable.ic_trash, tone = Tone.Danger)
                 }
                 CardMode.Done -> {

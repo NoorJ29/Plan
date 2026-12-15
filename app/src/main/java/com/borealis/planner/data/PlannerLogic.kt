@@ -147,7 +147,7 @@ object PlannerLogic {
     }
 
     fun alertAt(t: Task): Long? {
-        if (t.alert == AlertType.NONE || t.time == null || !t.isOpen) return null
+        if (t.alert == AlertType.NONE || t.time == null || !t.isOpen || !Day.isDated(t.day)) return null
         val base = Day.epochMillis(t.day, t.time) - t.alertLead * 60_000L
         val snooze = t.snoozeUntil
         return if (snooze != null && snooze > base) snooze else base
@@ -161,7 +161,13 @@ object PlannerLogic {
         return if (hit) copy(tasks = tasks) else this
     }
 
-    fun add(state: PlannerState, draft: TaskDraft, today: Long): PlannerState {
+    /** A task with no date can't have a time, an alert or a repeat. */
+    fun normalized(draft: TaskDraft): TaskDraft =
+        if (Day.isDated(draft.day)) draft
+        else draft.copy(time = null, alert = AlertType.NONE, alertLead = 0, repeat = Repeat.NONE, weekdays = emptySet())
+
+    fun add(state: PlannerState, rawDraft: TaskDraft, today: Long): PlannerState {
+        val draft = normalized(rawDraft)
         val title = draft.title.trim()
         if (title.isEmpty()) return state
         if (draft.repeat == Repeat.NONE) {
@@ -212,10 +218,11 @@ object PlannerLogic {
     fun update(
         state: PlannerState,
         id: String,
-        draft: TaskDraft,
+        rawDraft: TaskDraft,
         allUpcoming: Boolean,
         today: Long,
     ): PlannerState {
+        val draft = normalized(rawDraft)
         val old = state.tasks.firstOrNull { it.id == id } ?: return state
         val title = draft.title.trim().ifEmpty { old.title }
         val alert = if (draft.time == null) AlertType.NONE else draft.alert
@@ -568,6 +575,17 @@ object PlannerLogic {
         return out
     }
 
+    /** Points a widget at a list (a category, a subcategory or [INBOX]), or back at Today when null. */
+    fun setWidgetList(state: PlannerState, appWidgetId: Int, listId: String?): PlannerState {
+        val valid = listId?.takeIf { it == INBOX || category(state, it) != null }
+        val next = if (valid == null) state.widgetCategory - appWidgetId else state.widgetCategory + (appWidgetId to valid)
+        return if (next == state.widgetCategory) state else state.copy(widgetCategory = next)
+    }
+
+    /** The list a widget shows, or null for Today. Forgets lists that were deleted. */
+    fun widgetList(state: PlannerState, appWidgetId: Int): String? =
+        state.widgetCategory[appWidgetId]?.takeIf { it == INBOX || category(state, it) != null }
+
     /** Steps the Today widget's category filter: All -> each category in order -> All. */
     fun cycleWidgetCategory(state: PlannerState, appWidgetId: Int): PlannerState {
         val tops = topCategories(state)
@@ -584,4 +602,95 @@ object PlannerLogic {
 
     fun toggleCollapsed(state: PlannerState, categoryKey: String): PlannerState =
         state.copy(collapsed = if (categoryKey in state.collapsed) state.collapsed - categoryKey else state.collapsed + categoryKey)
+
+    // ---------------------------------------------------------------- lists
+
+    /** List id for tasks that have no category. */
+    const val INBOX = "inbox"
+
+    /** True when [task] belongs to the list [listId]: a category with its subcategories, one subcategory, or [INBOX]. */
+    fun inList(state: PlannerState, task: Task, listId: String): Boolean =
+        if (listId == INBOX) category(state, task.categoryId) == null else inCategory(state, task, listId)
+
+    fun listName(state: PlannerState, listId: String?): String = when (listId) {
+        null -> "Today"
+        INBOX -> "Inbox"
+        else -> category(state, listId)?.name ?: "List"
+    }
+
+    private val listOrder = compareBy<Task>(
+        { it.day },
+        { it.time == null },
+        { it.time ?: 0 },
+        { -it.priority.weight },
+        { it.createdAt },
+    )
+
+    /**
+     * Everything still to do in a list: overdue first, then by date, undated last.
+     * A repeating task shows only its next open day, and past repeats don't pile up.
+     */
+    fun listOpen(state: PlannerState, listId: String, today: Long): List<Task> {
+        val seenSeries = HashSet<String>()
+        return state.tasks.asSequence()
+            .filter { it.isOpen && inList(state, it, listId) }
+            .filter { !it.isRecurring || it.day >= today }
+            .sortedWith(listOrder)
+            .filter { t -> t.seriesId == null || seenSeries.add(t.seriesId) }
+            .toList()
+    }
+
+    /** Tasks in a list ticked off in the last [days] days, newest first. */
+    fun listDone(state: PlannerState, listId: String, now: Long, days: Int = 7): List<Task> {
+        val since = now - days * 86_400_000L
+        return state.tasks.filter { it.done && inList(state, it, listId) && (it.doneAt ?: 0L) >= since }
+            .sortedByDescending { it.doneAt ?: 0L }
+    }
+
+    data class ListSummary(val open: Int, val today: Int, val overdue: Int, val undated: Int, val doneToday: Int) {
+        /** Today's progress inside this list. */
+        val todayFraction: Float get() = if (today + doneToday == 0) 0f else doneToday.toFloat() / (today + doneToday)
+    }
+
+    fun listSummary(state: PlannerState, listId: String, today: Long): ListSummary {
+        val open = listOpen(state, listId, today)
+        val doneToday = state.tasks.count { it.done && it.day == today && inList(state, it, listId) }
+        return ListSummary(
+            open = open.size,
+            today = open.count { it.day == today },
+            overdue = open.count { it.day < today },
+            undated = open.count { !Day.isDated(it.day) },
+            doneToday = doneToday,
+        )
+    }
+
+    /**
+     * Splits a list's [tasks] into sections: those filed directly in it, then one per subcategory
+     * (empty subcategories included, so you can add to them).
+     */
+    fun sections(state: PlannerState, listId: String, tasks: List<Task>): List<SubGroup> {
+        val c = if (listId == INBOX) null else category(state, listId)
+        if (c == null || c.parentId != null) return listOf(SubGroup(null, tasks))
+        val out = ArrayList<SubGroup>()
+        out += SubGroup(null, tasks.filter { it.categoryId == listId })
+        for (sub in subcategories(state, listId)) out += SubGroup(sub, tasks.filter { it.categoryId == sub.id })
+        return out
+    }
+
+    /** Removes ticked-off one-off tasks from a list. */
+    fun clearDone(state: PlannerState, listId: String): PlannerState {
+        val next = state.tasks.filterNot { it.done && !it.isRecurring && inList(state, it, listId) }
+        return if (next.size == state.tasks.size) state else state.copy(tasks = next)
+    }
+
+    /** Each of the [count] days after today with its tasks, open ones first. */
+    fun upcoming(state: PlannerState, today: Long, count: Int): List<Pair<Long, List<Task>>> =
+        (1..count).map { d ->
+            val day = today + d
+            day to (openOn(state, day) + doneOn(state, day))
+        }
+
+    /** Open tasks with no date across all lists. */
+    fun undated(state: PlannerState): List<Task> =
+        state.tasks.filter { it.isOpen && !Day.isDated(it.day) }.sortedWith(listOrder)
 }

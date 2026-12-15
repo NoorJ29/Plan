@@ -58,6 +58,24 @@ object WidgetPalettes {
         )
     }
 
+    /** The theme's palette re-lit in a list's colour, so each list's widget glows in its own hue. */
+    fun tinted(base: WidgetPalette, argb: Int): WidgetPalette {
+        fun mix(a: Int, b: Int, t: Float): Int = Color.argb(
+            255,
+            (Color.red(a) * (1 - t) + Color.red(b) * t).toInt(),
+            (Color.green(a) * (1 - t) + Color.green(b) * t).toInt(),
+            (Color.blue(a) * (1 - t) + Color.blue(b) * t).toInt(),
+        )
+        return base.copy(
+            glowA = argb,
+            glowB = mix(argb, base.glowB, 0.55f),
+            glowC = mix(argb, base.glowC, 0.7f),
+            accent = argb,
+            accent2 = mix(argb, Color.WHITE, 0.35f),
+            baseTop = mix(base.baseTop, argb, 0.10f),
+        )
+    }
+
     fun priority(p: Priority): Int = when (p) {
         Priority.HIGH -> c(0xFFFF5E8E)
         Priority.MEDIUM -> c(0xFFFFB65C)
@@ -82,15 +100,16 @@ object WidgetArt {
         style: WidgetStyle,
         intensity: Float,
         radiusDp: Float = 26f,
+        palette: WidgetPalette = WidgetPalettes.of(style.theme),
     ): Bitmap {
         val scale = (context.resources.displayMetrics.density * 0.75f).coerceIn(1f, 2.4f)
         val w = (widthDp * scale).toInt().coerceIn(8, 1400)
         val h = (heightDp * scale).toInt().coerceIn(8, 1400)
         val level = (intensity.coerceIn(0f, 1f) * 8).toInt()
-        val key = "bg|${style.theme}|${(style.opacity * 100).toInt()}|$w|$h|$level|$radiusDp"
+        val key = "bg|${palette.hashCode()}|${(style.opacity * 100).toInt()}|$w|$h|$level|$radiusDp"
         cache.get(key)?.let { return it }
 
-        val p = WidgetPalettes.of(style.theme)
+        val p = palette
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
         val r = radiusDp * scale
@@ -141,13 +160,16 @@ object WidgetArt {
         return bmp
     }
 
-    fun ring(context: Context, sizeDp: Float, fraction: Float, theme: WidgetTheme, strokeDp: Float = 5f): Bitmap {
+    fun ring(context: Context, sizeDp: Float, fraction: Float, theme: WidgetTheme, strokeDp: Float = 5f): Bitmap =
+        ring(context, sizeDp, fraction, WidgetPalettes.of(theme), strokeDp)
+
+    fun ring(context: Context, sizeDp: Float, fraction: Float, palette: WidgetPalette, strokeDp: Float = 5f): Bitmap {
         val d = context.resources.displayMetrics.density
         val s = (sizeDp * d).toInt().coerceIn(8, 900)
         val step = (fraction.coerceIn(0f, 1f) * 100).toInt()
-        val key = "ring|$theme|$s|$step|$strokeDp"
+        val key = "ring|${palette.hashCode()}|$s|$step|$strokeDp"
         cache.get(key)?.let { return it }
-        val p = WidgetPalettes.of(theme)
+        val p = palette
         val bmp = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
         val sw = strokeDp * d
@@ -173,12 +195,15 @@ object WidgetArt {
         return bmp
     }
 
-    fun check(context: Context, done: Boolean, theme: WidgetTheme, sizeDp: Float = 22f): Bitmap {
+    fun check(context: Context, done: Boolean, theme: WidgetTheme, sizeDp: Float = 22f): Bitmap =
+        check(context, done, WidgetPalettes.of(theme), sizeDp)
+
+    fun check(context: Context, done: Boolean, palette: WidgetPalette, sizeDp: Float = 22f, ringArgb: Int? = null): Bitmap {
         val d = context.resources.displayMetrics.density
         val s = (sizeDp * d).toInt().coerceIn(8, 300)
-        val key = "check|$theme|$s|$done"
+        val key = "check|${palette.hashCode()}|$s|$done|$ringArgb"
         cache.get(key)?.let { return it }
-        val p = WidgetPalettes.of(theme)
+        val p = palette
         val bmp = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
         val cx = s / 2f
@@ -187,7 +212,7 @@ object WidgetArt {
             val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE
                 strokeWidth = 1.6f * d
-                color = withAlpha(p.muted, 0.9f)
+                color = ringArgb ?: withAlpha(p.muted, 0.9f)
             }
             cv.drawCircle(cx, cx, r, ring)
         } else {
@@ -213,12 +238,15 @@ object WidgetArt {
         return bmp
     }
 
-    fun plus(context: Context, theme: WidgetTheme, sizeDp: Float = 30f): Bitmap {
+    fun plus(context: Context, theme: WidgetTheme, sizeDp: Float = 30f): Bitmap =
+        plus(context, WidgetPalettes.of(theme), sizeDp)
+
+    fun plus(context: Context, palette: WidgetPalette, sizeDp: Float = 30f): Bitmap {
         val d = context.resources.displayMetrics.density
         val s = (sizeDp * d).toInt().coerceIn(8, 300)
-        val key = "plus|$theme|$s"
+        val key = "plus|${palette.hashCode()}|$s"
         cache.get(key)?.let { return it }
-        val p = WidgetPalettes.of(theme)
+        val p = palette
         val bmp = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -234,6 +262,30 @@ object WidgetArt {
         val a = s * 0.28f
         cv.drawLine(s / 2f, a, s / 2f, s - a, line)
         cv.drawLine(a, s / 2f, s - a, s / 2f, line)
+        cache.put(key, bmp)
+        return bmp
+    }
+
+    /** A rounded progress bar: a faint track with a lit fill. */
+    fun bar(context: Context, widthDp: Float, heightDp: Float, fraction: Float, palette: WidgetPalette): Bitmap {
+        val d = context.resources.displayMetrics.density
+        val w = (widthDp * d).toInt().coerceIn(4, 1400)
+        val h = (heightDp * d).toInt().coerceIn(2, 60)
+        val step = (fraction.coerceIn(0f, 1f) * 100).toInt()
+        val key = "bar|${palette.hashCode()}|$w|$h|$step"
+        cache.get(key)?.let { return it }
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val cv = Canvas(bmp)
+        val r = h / 2f
+        val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(40, 255, 255, 255) }
+        cv.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), r, r, track)
+        if (step > 0) {
+            val fw = (w * step / 100f).coerceAtLeast(h.toFloat())
+            val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(0f, 0f, fw, 0f, palette.accent, palette.accent2, Shader.TileMode.CLAMP)
+            }
+            cv.drawRoundRect(RectF(0f, 0f, fw, h.toFloat()), r, r, fill)
+        }
         cache.put(key, bmp)
         return bmp
     }

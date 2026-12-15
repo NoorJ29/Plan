@@ -253,4 +253,76 @@ class PlannerLogicTest {
         val back = Json.decode(Json.encode(s))
         assertEquals(s, back)
     }
+
+    @Test fun undatedItemsLiveInTheirList() {
+        var s = PlannerState()
+        val (s1, uni) = PlannerLogic.addCategory(s, "Uni"); s = s1
+        val (s2, bio) = PlannerLogic.addCategory(s, "BIO101", uni!!.id); s = s2
+        // a no-date item can't keep a time, alarm or repeat
+        s = PlannerLogic.add(s, draft("Buy lab coat", day = Day.SOMEDAY, time = 600, repeat = Repeat.DAILY).copy(alert = AlertType.ALARM, categoryId = bio!!.id), mon)
+        val coat = s.tasks.single()
+        assertEquals(Day.SOMEDAY, coat.day)
+        assertNull(coat.time)
+        assertEquals(AlertType.NONE, coat.alert)
+        assertNull(coat.seriesId)
+        assertNull(PlannerLogic.alertAt(coat))
+        // never missed, never on a day
+        assertTrue(PlannerLogic.missed(s, mon + 5).isEmpty())
+        assertTrue(PlannerLogic.openOn(s, mon).isEmpty())
+        s = PlannerLogic.add(s, draft("Essay", day = mon - 1).copy(categoryId = uni.id), mon)
+        s = PlannerLogic.add(s, draft("Quiz", day = mon + 2).copy(categoryId = bio.id), mon)
+        s = PlannerLogic.add(s, draft("Lecture", day = mon).copy(categoryId = uni.id), mon)
+        // overdue first, then by date, undated last
+        assertEquals(listOf("Essay", "Lecture", "Quiz", "Buy lab coat"), PlannerLogic.listOpen(s, uni.id, mon).map { it.title })
+        assertEquals(listOf("Quiz", "Buy lab coat"), PlannerLogic.listOpen(s, bio.id, mon).map { it.title })
+        val sum = PlannerLogic.listSummary(s, uni.id, mon)
+        assertEquals(4, sum.open); assertEquals(1, sum.today); assertEquals(1, sum.overdue); assertEquals(1, sum.undated)
+        val secs = PlannerLogic.sections(s, uni.id, PlannerLogic.listOpen(s, uni.id, mon))
+        assertEquals(listOf(null, "BIO101"), secs.map { it.sub?.name })
+        assertEquals(listOf("Essay", "Lecture"), secs[0].tasks.map { it.title })
+        // planning an undated item gives it a day
+        s = PlannerLogic.move(s, coat.id, mon, mon)
+        assertEquals(2, PlannerLogic.openOn(s, mon).size)
+        // done items can be cleared from the list
+        s = PlannerLogic.setDone(s, coat.id, true, now)
+        assertEquals(1, PlannerLogic.listDone(s, uni.id, now).size)
+        s = PlannerLogic.clearDone(s, uni.id)
+        assertTrue(s.tasks.none { it.title == "Buy lab coat" })
+    }
+
+    @Test fun inboxHoldsUncategorised() {
+        var s = PlannerLogic.add(PlannerState(), draft("Call bank", day = Day.SOMEDAY), mon)
+        val (s1, home) = PlannerLogic.addCategory(s, "Home"); s = s1
+        s = PlannerLogic.add(s, draft("Laundry").copy(categoryId = home!!.id), mon)
+        assertEquals(listOf("Call bank"), PlannerLogic.listOpen(s, PlannerLogic.INBOX, mon).map { it.title })
+        assertEquals("Inbox", PlannerLogic.listName(s, PlannerLogic.INBOX))
+    }
+
+    @Test fun repeatShowsOnceInList() {
+        var s = PlannerState()
+        val (s1, gym) = PlannerLogic.addCategory(s, "Health"); s = s1
+        s = PlannerLogic.add(s, draft("Stretch", repeat = Repeat.DAILY).copy(categoryId = gym!!.id), mon)
+        assertEquals(2, s.tasks.size)
+        assertEquals(listOf(mon), PlannerLogic.listOpen(s, gym.id, mon).map { it.day })
+    }
+
+    @Test fun widgetPointsAtAList() {
+        var s = PlannerState()
+        val (s1, uni) = PlannerLogic.addCategory(s, "Uni"); s = s1
+        s = PlannerLogic.setWidgetList(s, 7, uni!!.id)
+        assertEquals(uni.id, PlannerLogic.widgetList(s, 7))
+        s = PlannerLogic.setWidgetList(s, 7, "nope")
+        assertNull(PlannerLogic.widgetList(s, 7))
+        s = PlannerLogic.setWidgetList(s, 8, PlannerLogic.INBOX)
+        assertEquals(PlannerLogic.INBOX, PlannerLogic.widgetList(s, 8))
+        s = PlannerLogic.setWidgetList(s, 9, uni.id)
+        s = PlannerLogic.deleteCategory(s, uni.id)
+        assertNull(PlannerLogic.widgetList(s, 9))
+    }
+
+    @Test fun undatedLabels() {
+        assertEquals("No date", Day.label(Day.SOMEDAY, mon))
+        assertFalse(Day.isDated(Day.SOMEDAY))
+        assertTrue(Day.isDated(mon))
+    }
 }
