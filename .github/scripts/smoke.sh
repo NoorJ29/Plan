@@ -7,36 +7,46 @@ mkdir -p shots
 
 shot() { sleep "${2:-2}"; adb exec-out screencap -p > "shots/$1.png"; echo "shot $1"; }
 
-find_node() {  # prints "x y" centre of first node whose text or content-desc matches $1
-  for attempt in 1 2 3; do
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-    adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1
-    if find_in_dump "$1"; then return 0; fi
-    sleep 2
-  done
-  return 1
+dump() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1
 }
 
-find_in_dump() {
-  python3 - "$1" <<'PY'
+find_in_dump() {  # $1 text or content-desc, $2 which match (1 = first)
+  python3 - "$1" "${2:-1}" <<'PY'
 import re, sys
-t = sys.argv[1]
+t, n = sys.argv[1], int(sys.argv[2])
 x = open('ui.xml', encoding='utf-8', errors='ignore').read()
+hits = 0
 for m in re.finditer(r'<node [^>]*>', x):
-    n = m.group(0)
-    if f'text="{t}"' in n or f'content-desc="{t}"' in n:
-        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
-        if b:
-            x1, y1, x2, y2 = map(int, b.groups())
+    node = m.group(0)
+    if f'text="{t}"' in node or f'content-desc="{t}"' in node:
+        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
+        if not b:
+            continue
+        x1, y1, x2, y2 = map(int, b.groups())
+        if x2 - x1 < 2 or y2 - y1 < 2:
+            continue
+        hits += 1
+        if hits == n:
             print((x1 + x2) // 2, (y1 + y2) // 2)
             sys.exit(0)
 sys.exit(1)
 PY
 }
 
-tap_text() {
+find_node() {  # prints "x y" of the $2-th node whose text or content-desc is $1
+  for attempt in 1 2 3; do
+    dump
+    if find_in_dump "$1" "${2:-1}"; then return 0; fi
+    sleep 2
+  done
+  return 1
+}
+
+tap_text() {  # $1 text, optional $2 = which match
   local xy
-  if xy=$(find_node "$1"); then adb shell input tap $xy; echo "tapped $1"; else echo "NOT FOUND: $1"; fi
+  if xy=$(find_node "$1" "${2:-1}"); then adb shell input tap $xy; echo "tapped $1"; else echo "NOT FOUND: $1"; fi
 }
 
 swipe_text() {  # swipe a card horizontally: $1 text, $2 dx
@@ -47,16 +57,32 @@ swipe_text() {  # swipe a card horizontally: $1 text, $2 dx
   else echo "NOT FOUND for swipe"; fi
 }
 
-add_task() {  # $1 plain text; typed word by word like a person would
-  adb shell am start -a com.borealis.planner.action.ADD -n $PKG/.MainActivity >/dev/null
-  sleep 3
+scroll_to() {  # swipes up until $1 is on screen (max 6 tries)
+  for i in 1 2 3 4 5 6; do
+    dump
+    if find_in_dump "$1" 1 >/dev/null; then return 0; fi
+    adb shell input swipe 540 1700 540 900 350
+    sleep 1
+  done
+  echo "NOT REACHED: $1"
+}
+
+type_words() {  # types $1 word by word, like a person would
   local first=1
   for w in $1; do
     [ "$first" = 1 ] || adb shell input keyevent 62
     adb shell input text "'$w'"   # quoted so the device shell keeps # and !
     first=0
-    sleep 0.7
+    sleep 0.5
   done
+}
+
+enter() { adb shell input keyevent 66; sleep 1.2; }
+
+add_task() {  # opens the "new task" sheet for today and types $1
+  adb shell am start -a com.borealis.planner.action.ADD -n $PKG/.MainActivity >/dev/null
+  sleep 3
+  type_words "$1"
   sleep 1
 }
 
@@ -64,90 +90,76 @@ adb install -r Borealis.apk
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 adb shell am start -W -n $PKG/.MainActivity
-shot 01-first-launch 7
+shot 01-today-empty 7
 
-add_task "Send the proposal 11am !!!"
-shot 02-editor-quick-parse 1
-adb shell input keyevent 66
-sleep 3
-for t in "Gym 6pm !!" "Call mum at 7" "Read 20 pages" "Water plants 9:30" "Book flights tomorrow 10am"; do
-  add_task "$t"; adb shell input keyevent 66; sleep 3
-done
-shot 03-plan-with-tasks 3
-
-swipe_text "Water plants" 700
-shot 04-after-swipe-done 3
-tap_text "Gym"
-shot 05-card-expanded 2
-
-tap_text "Tomorrow"
-shot 06-tomorrow 3
-tap_text "Today"
-sleep 1
-
-# ---- categories and subcategories ----
-tap_text "Add categories"
+# ---- Lists: make three lists, then fill one
+tap_text "Lists"
+shot 02-lists-empty 3
+tap_text "Uni"; sleep 1.5
+tap_text "Home"; sleep 1.5
+tap_text "Work"; sleep 1.5
+tap_text "Uni"
 sleep 2
-tap_text "New category"; sleep 1
-adb shell input text Uni; adb shell input keyevent 66; sleep 1
-tap_text "Add subcategory"; sleep 1
-adb shell input text BIO101; adb shell input keyevent 66; sleep 1
-tap_text "New category"; sleep 1
-adb shell input text Home; adb shell input keyevent 66; sleep 1
-shot 06a-category-manager 2
+shot 03-list-new 1
+tap_text "Add subcategory"; sleep 1.5
+type_words "BIO101"; enter
+tap_text "Add to Uni…"; sleep 1
+for t in "Read chapter 3" "Essay draft tomorrow 5pm" "Buy lab coat"; do type_words "$t"; enter; done
+tap_text "Add to BIO101"; sleep 1.5
+for t in "Lab report !!" "Quiz prep"; do type_words "$t"; enter; done
 adb shell input keyevent 4; sleep 1
-adb shell input keyevent 4; sleep 2
-
-for t in "Revise notes #uni 4pm" "Groceries #home 6pm" "Pay rent #money !"; do
-  add_task "$t"; adb shell input keyevent 66; sleep 3
-done
-add_task "Lab report #bio101 !!"
-shot 06b-editor-tag 1
+shot 04-list-detail 2
+# a full item with steps, from the list's + button
+tap_text "Add task"; sleep 3
+type_words "Print poster"
+shot 05-editor-no-date 1
 adb shell input swipe 540 1300 540 500 300; sleep 1
 adb shell input swipe 540 1300 540 500 300; sleep 1
 tap_text "Add a step"; sleep 1
-adb shell input text Intro; adb shell input keyevent 66; sleep 1
-adb shell input text Method; adb shell input keyevent 66; sleep 1
+type_words "Design"; enter
+type_words "Print"; enter
 adb shell input swipe 540 1300 540 500 300; sleep 1
-shot 06c-editor-steps 1
-tap_text "Add to today"
+tap_text "Add to Uni"
 sleep 3
-adb shell am start -n $PKG/.MainActivity >/dev/null
-shot 06d-plan-grouped 3
-adb shell input swipe 540 1800 540 900 400
-shot 06e-plan-grouped-lower 2
-adb shell input swipe 540 900 540 1900 400
+shot 06-list-with-steps 1
+tap_text "Back"; sleep 2
+shot 07-lists 2
+
+# ---- Today: a normal day's tasks, some filed with #tags
+for t in "Send the proposal 11am !!!" "Revise notes #uni 4pm" "Groceries #home 6pm" "Gym 6pm !!" "Call mum at 7" "Water plants 9:30"; do
+  add_task "$t"; enter; sleep 2
+done
+tap_text "Today"
+shot 08-today 3
+adb shell input swipe 540 1800 540 800 400
+shot 09-today-lower 2
+adb shell input swipe 540 800 540 1900 400
 sleep 1
-tap_text "Uni"
-shot 06f-filter-uni 2
-tap_text "All"
+swipe_text "Water plants" 700
+sleep 2
+tap_text "Tomorrow"
+shot 10-tomorrow 3
+tap_text "Today"
 sleep 1
 
-tap_text "Recap"
-shot 07-recap 3
-tap_text "Widgets"
-shot 08-widgets-studio 3
-tap_text "Nebula"
-shot 09-theme-nebula 2
-tap_text "Aurora"
-sleep 1
-adb shell input swipe 540 1900 540 600 400
-sleep 1
-adb shell input swipe 540 1900 540 600 400
-sleep 1
-tap_text "Add Today checklist"
-shot 10-pin-dialog 3
-tap_text "Add to home screen"
-sleep 4
-for name in "Add Progress orb"; do
+# ---- Upcoming
+tap_text "Upcoming"
+shot 11-upcoming 3
+adb shell input swipe 540 1800 540 700 400
+shot 11b-upcoming-lower 2
+
+# ---- Settings, and pin all four widget sizes
+tap_text "Settings"
+shot 12-settings 3
+scroll_to "Strip"
+shot 12b-settings-widgets 1
+for n in 1 2 3 4; do
   adb shell am start -n $PKG/.MainActivity >/dev/null
+  sleep 2
+  scroll_to "Strip"
+  tap_text "Add" $n
   sleep 3
-  adb shell input swipe 540 1900 540 600 400
-  sleep 1
-  adb shell input swipe 540 1900 540 600 400
-  sleep 1
-  tap_text "$name"
-  sleep 3
+  [ "$n" = 1 ] && shot 13-pin-dialog 0
   tap_text "Add to home screen"
   sleep 4
 done
@@ -155,39 +167,49 @@ adb shell input keyevent 3
 sleep 2
 adb shell input keyevent 3
 sleep 2
-shot 11a-home-page0 1
+shot 14a-home-page0 1
 for i in 1 2 3; do
   adb shell input swipe 950 1300 120 1300 300
-  shot "11-home-page$i" 4
+  shot "14-home-page$i" 4
 done
-tap_text "Tomorrow"
-shot 11b-widget-tomorrow 4
-tap_text "Today"
-sleep 2
-tap_text "All"
-shot 11c-widget-category 4
-for c in Uni Home Money; do tap_text "$c"; sleep 2; done   # cycles back to All
-adb shell dumpsys appwidget | grep -E "provider=|id=" | head -20 > shots/appwidgets.txt || true
+adb shell dumpsys appwidget > shots/appwidgets.txt 2>&1 || true
 
+# switch widgets to lists right on the home screen
+for i in 1 2 3; do adb shell input swipe 120 1300 950 1300 300; sleep 1; done
+for i in 1 2 3; do
+  adb shell input swipe 950 1300 120 1300 300
+  sleep 3
+  tap_text "Today  ▾"; sleep 3
+  tap_text "Today ▾"; sleep 3
+  shot "15-home-switched$i" 2
+done
+
+# the widget's "what should it show?" screen
+wid=$(grep -oE 'id=[0-9]+' shots/appwidgets.txt | head -1 | cut -d= -f2)
+if [ -n "$wid" ]; then
+  adb shell am start -n $PKG/.widget.WidgetConfigActivity --ei appWidgetId "$wid"
+  shot 16-widget-config 4
+  tap_text "Home"
+  sleep 3
+fi
+adb shell input keyevent 3
+sleep 2
+for i in 1 2 3; do adb shell input swipe 120 1300 950 1300 300; sleep 1; done
+shot 17a-home-final0 2
+for i in 1 2 3; do
+  adb shell input swipe 950 1300 120 1300 300
+  shot "17-home-final$i" 3
+done
+
+# ---- alarm on the lock screen
 adb shell am start -n $PKG/.MainActivity >/dev/null
-sleep 5
-tap_text "Settings"
-shot 12-settings 3
-adb shell input swipe 540 1900 540 500 400
-sleep 1
-adb shell input swipe 540 1900 540 500 400
-shot 12b-settings-app 2
-tap_text "Check"
-shot 12c-update-check 5
-adb shell input swipe 540 600 540 1900 400
-sleep 1
-adb shell input swipe 540 600 540 1900 400
-sleep 1
+sleep 4
+scroll_to "Test"
 tap_text "Test"
 sleep 1
 adb shell input keyevent 26   # screen off so the alarm has to wake it
 sleep 9
-shot 13-alarm-lock-screen 1
+shot 18-alarm-lock-screen 1
 tap_text "Looks good"
 sleep 2
 

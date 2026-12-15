@@ -54,6 +54,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -212,8 +214,10 @@ private fun AddOrb(onClick: () -> Unit, modifier: Modifier = Modifier, color: Co
  * Dates and times typed in ("tomorrow 5pm") are understood; otherwise items have no date.
  */
 @Composable
-fun QuickAddField(placeholder: String, color: Color, onAdd: (String) -> Unit, modifier: Modifier = Modifier) {
+fun QuickAddField(placeholder: String, color: Color, onAdd: (String) -> Unit, modifier: Modifier = Modifier, autoFocus: Boolean = false) {
     var text by remember { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(autoFocus) { if (autoFocus) runCatching { focus.requestFocus() } }
     val haptics = rememberHaptics()
     val style = MaterialTheme.typography.bodyLarge.copy(color = Aurora.Frost)
     fun submit() {
@@ -241,7 +245,7 @@ fun QuickAddField(placeholder: String, color: Color, onAdd: (String) -> Unit, mo
             cursorBrush = SolidColor(color),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { submit() }),
-            modifier = Modifier.weight(1f).padding(vertical = 10.dp),
+            modifier = Modifier.weight(1f).padding(vertical = 10.dp).focusRequester(focus),
             decorationBox = { inner ->
                 Box {
                     if (text.isEmpty()) Text(placeholder, style = style.copy(color = Aurora.Haze), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -303,7 +307,8 @@ fun ListsScreen(
                     Spacer(Modifier.height(18.dp))
                 }
             }
-            if (tops.isEmpty()) {
+            val suggestions = listOf("Uni", "Work", "Home", "Personal", "Errands").filter { n -> tops.none { it.name.equals(n, ignoreCase = true) } }
+            if (tops.size < 3 && suggestions.isNotEmpty()) {
                 item(key = "starter") {
                     Column(
                         Modifier
@@ -311,7 +316,7 @@ fun ListsScreen(
                             .glass(RoundedCornerShape(26.dp), tint = Aurora.Ion, veil = 0.42f)
                             .padding(20.dp),
                     ) {
-                        Text("Start with a few lists", style = MaterialTheme.typography.titleLarge, color = Aurora.Frost)
+                        Text(if (tops.isEmpty()) "Start with a few lists" else "Add a few more", style = MaterialTheme.typography.titleLarge, color = Aurora.Frost)
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "Tap to add. Inside each list you can make subcategories, like Uni › BIO101.",
@@ -320,8 +325,9 @@ fun ListsScreen(
                         )
                         Spacer(Modifier.height(14.dp))
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("Uni", "Work", "Home", "Personal", "Errands").forEachIndexed { i, n ->
-                                GlassChip(n, false, { store.addCategory(n, null, i) }, icon = R.drawable.ic_add, accent = categoryColor(i))
+                            suggestions.forEach { n ->
+                                val i = tops.size + suggestions.indexOf(n)
+                                GlassChip(n, false, { store.addCategory(n, null, tops.size) }, icon = R.drawable.ic_add, accent = categoryColor(i))
                             }
                         }
                     }
@@ -592,7 +598,7 @@ fun ListDetailScreen(
                                 IconOrb(R.drawable.ic_add, "Add to ${sub.name}", onClick = { addingTo = if (addingTo == sub.id) null else sub.id }, size = 34.dp, tint = color)
                             }
                             if (addingTo == sub.id) {
-                                QuickAddField("Add to ${sub.name}…", color, { quickAdd(it, sub.id) }, Modifier.padding(top = 4.dp, bottom = 4.dp))
+                                QuickAddField("Add to ${sub.name}…", color, { quickAdd(it, sub.id) }, Modifier.padding(top = 4.dp, bottom = 4.dp), autoFocus = true)
                             }
                             if (sec.tasks.isEmpty() && addingTo != sub.id) {
                                 Text("Empty", style = MaterialTheme.typography.bodySmall, color = Aurora.Haze, modifier = Modifier.padding(start = 24.dp, bottom = 4.dp))
