@@ -67,14 +67,11 @@ scroll_to() {  # swipes up until $1 is on screen (max 6 tries)
   echo "NOT REACHED: $1"
 }
 
-type_words() {  # types $1 word by word, like a person would
-  local first=1
-  for w in $1; do
-    [ "$first" = 1 ] || adb shell input keyevent 62
-    adb shell input text "'$w'"   # quoted so the device shell keeps # and !
-    first=0
-    sleep 0.5
-  done
+type_words() {  # types $1 in one go (%s is a space for "input text")
+  local t="${1// /%s}"
+  sleep 1
+  adb shell input text "'$t'"   # quoted so the device shell keeps # and !
+  sleep 1
 }
 
 enter() { adb shell input keyevent 66; sleep 1.2; }
@@ -149,6 +146,10 @@ adb shell input swipe 540 1800 540 700 400
 shot 11b-upcoming-lower 2
 
 # ---- Settings, and pin all four widget sizes
+tap_text "Today"
+sleep 2
+adb shell input swipe 540 600 540 1900 300
+sleep 1
 tap_text "Settings"
 shot 12-settings 3
 scroll_to "Strip"
@@ -156,6 +157,7 @@ shot 12b-settings-widgets 1
 for n in 1 2 3 4; do
   adb shell am start -n $PKG/.MainActivity >/dev/null
   sleep 2
+  dump; find_in_dump "Strip" 1 >/dev/null || { tap_text "Settings"; sleep 2; }
   scroll_to "Strip"
   tap_text "Add" $n
   sleep 3

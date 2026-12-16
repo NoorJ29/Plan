@@ -693,7 +693,9 @@ fun UpcomingScreen(
 ) {
     val horizon = 14
     LaunchedEffect(today) { store.ensureDays((1..horizon).map { today + it }) }
-    val days = remember(state, today) { PlannerLogic.upcoming(state, today, horizon) }
+    val days = remember(state, today) {
+        PlannerLogic.upcoming(state, today, horizon).filterIndexed { i, (_, ts) -> i < 7 || ts.isNotEmpty() }
+    }
     val undated = remember(state) { PlannerLogic.undated(state) }
     val context = LocalContext.current
     val use24 = DateFormat.is24HourFormat(context)
@@ -705,7 +707,7 @@ fun UpcomingScreen(
     val cb = rememberCallbacks(store, today, showToast, onEdit) { confirmDelete = it }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val week = days.take(7).sumOf { (_, ts) -> ts.count { !it.done } }
+    val week = days.filter { it.first <= today + 7 }.sumOf { (_, ts) -> ts.count { !it.done } }
     val labelOf: (Task) -> String? = { t -> PlannerLogic.pathLabel(state, t.categoryId) }
     val tintOf: (Task) -> Color? = { t -> categoryColor(state, t.categoryId) }
 
@@ -726,7 +728,7 @@ fun UpcomingScreen(
             item(key = "head") {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Eyebrow("Next two weeks", color = Aurora.Glacier, modifier = Modifier.weight(1f))
+                        Eyebrow("Plan ahead", color = Aurora.Glacier, modifier = Modifier.weight(1f))
                         IconOrb(R.drawable.ic_settings, "Settings", onClick = onOpenSettings, size = 40.dp)
                     }
                     Spacer(Modifier.height(4.dp))
@@ -744,7 +746,7 @@ fun UpcomingScreen(
                     Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    days.take(7).forEach { (d, ts) ->
+                    days.filter { it.first <= today + 7 }.forEach { (d, ts) ->
                         val n = ts.count { !it.done }
                         Column(
                             Modifier
@@ -774,6 +776,18 @@ fun UpcomingScreen(
                 }
             }
             for ((d, ts) in days) {
+                if (ts.isEmpty()) {
+                    item(key = "day-$d") {
+                        Row(
+                            Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(14.dp)).clickable { onAdd(d) }.padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(Day.label(d, today), style = MaterialTheme.typography.titleSmall, color = Aurora.Mist, modifier = Modifier.weight(1f))
+                            Text("Free · tap to plan", style = Readout, color = Aurora.Haze)
+                        }
+                    }
+                    continue
+                }
                 item(key = "day-$d") {
                     val n = ts.count { !it.done }
                     Row(
