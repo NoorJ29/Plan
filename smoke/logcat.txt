@@ -1,200 +1,200 @@
-12-15 17:47:32.912  8470  8470 D AndroidRuntime: Shutting down VM
-12-15 17:47:35.584  8492  8492 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:47:35.593  8492  8492 I AndroidRuntime: Using default boot image
-12-15 17:47:35.593  8492  8492 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:47:35.935  8492  8492 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:47:40.886  8492  8492 D AndroidRuntime: Shutting down VM
-12-15 17:47:43.964  8514  8514 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:47:43.978  8514  8514 I AndroidRuntime: Using default boot image
-12-15 17:47:43.978  8514  8514 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:47:44.229  8514  8514 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:47:50.910  8514  8514 D AndroidRuntime: Shutting down VM
-12-15 17:47:54.204  8598  8598 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:47:54.212  8598  8598 I AndroidRuntime: Using default boot image
-12-15 17:47:54.218  8598  8598 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:47:54.341  8598  8598 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:48:00.421  8598  8598 D AndroidRuntime: Shutting down VM
-12-15 17:48:03.936  8615  8615 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:48:03.941  8615  8615 I AndroidRuntime: Using default boot image
-12-15 17:48:03.941  8615  8615 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:48:04.091  8615  8615 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:48:14.383  8615  8615 D AndroidRuntime: Shutting down VM
-12-15 17:48:20.935  8632  8632 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:48:20.938  8632  8632 I AndroidRuntime: Using default boot image
-12-15 17:48:20.938  8632  8632 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:48:21.063  8632  8632 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:48:26.943  8632  8632 D AndroidRuntime: Shutting down VM
-12-15 17:48:30.517  8648  8648 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:48:30.522  8648  8648 I AndroidRuntime: Using default boot image
-12-15 17:48:30.523  8648  8648 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:48:30.638  8648  8648 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:48:35.667  8648  8648 D AndroidRuntime: Shutting down VM
-12-15 17:48:38.897  8665  8665 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:48:38.902  8665  8665 I AndroidRuntime: Using default boot image
-12-15 17:48:38.902  8665  8665 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:48:39.069  8665  8665 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:48:44.042  8665  8665 D AndroidRuntime: Shutting down VM
-12-15 17:48:52.901   527   546 V WindowManager:     info={id=19 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{29105b6 Task{1ad5967 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x8bae5b7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{159d5e1 Task{ce04943 #8 type=standard A=10192:com.borealis.planner}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0xa19d7b3 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{591d9f9 token=android.os.Binder@50b38c0})/@0xc1eebc1 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
-12-15 17:48:57.649   527  1230 D CoreBackPreview: Window{67736c7 u0 com.borealis.planner/com.borealis.planner.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@43fb983, mPriority=-1, mIsAnimationCallback=false}
-12-15 17:49:22.636  8839  8839 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:49:22.639  8839  8839 I AndroidRuntime: Using default boot image
-12-15 17:49:22.640  8839  8839 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:49:22.716  8839  8839 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:49:23.863  8839  8839 D AndroidRuntime: Shutting down VM
-12-15 17:49:26.828  8857  8857 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:49:26.832  8857  8857 I AndroidRuntime: Using default boot image
-12-15 17:49:26.832  8857  8857 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:49:26.905  8857  8857 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:49:27.962  8857  8857 D AndroidRuntime: Shutting down VM
-12-15 17:49:30.872  8874  8874 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:49:30.875  8874  8874 I AndroidRuntime: Using default boot image
-12-15 17:49:30.875  8874  8874 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:49:30.949  8874  8874 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:49:31.970  8874  8874 D AndroidRuntime: Shutting down VM
-12-15 17:49:37.903  8891  8891 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:49:37.906  8891  8891 I AndroidRuntime: Using default boot image
-12-15 17:49:37.906  8891  8891 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:49:37.981  8891  8891 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:49:39.025  8891  8891 D AndroidRuntime: Shutting down VM
-12-15 17:49:41.940  8908  8908 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:49:41.943  8908  8908 I AndroidRuntime: Using default boot image
-12-15 17:49:41.943  8908  8908 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:49:42.018  8908  8908 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:49:43.045  8908  8908 D AndroidRuntime: Shutting down VM
-12-15 17:49:45.966  8925  8925 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:49:45.969  8925  8925 I AndroidRuntime: Using default boot image
-12-15 17:49:45.969  8925  8925 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:49:46.042  8925  8925 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:49:47.093  8925  8925 D AndroidRuntime: Shutting down VM
-12-15 17:49:59.426  8954  8954 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:49:59.429  8954  8954 I AndroidRuntime: Using default boot image
-12-15 17:49:59.429  8954  8954 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:49:59.504  8954  8954 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:50:00.561  8954  8954 D AndroidRuntime: Shutting down VM
-12-15 17:50:03.474  8972  8972 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:50:03.478  8972  8972 I AndroidRuntime: Using default boot image
-12-15 17:50:03.478  8972  8972 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:50:03.556  8972  8972 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:50:04.578  8972  8972 D AndroidRuntime: Shutting down VM
-12-15 17:50:07.489  8989  8989 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:50:07.493  8989  8989 I AndroidRuntime: Using default boot image
-12-15 17:50:07.493  8989  8989 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:50:07.568  8989  8989 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:50:08.594  8989  8989 D AndroidRuntime: Shutting down VM
-12-15 17:50:14.513  9006  9006 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:50:14.516  9006  9006 I AndroidRuntime: Using default boot image
-12-15 17:50:14.516  9006  9006 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:50:14.591  9006  9006 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:50:15.638  9006  9006 D AndroidRuntime: Shutting down VM
-12-15 17:50:18.548  9022  9022 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:50:18.551  9022  9022 I AndroidRuntime: Using default boot image
-12-15 17:50:18.551  9022  9022 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:50:18.627  9022  9022 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:50:19.650  9022  9022 D AndroidRuntime: Shutting down VM
-12-15 17:50:22.563  9038  9038 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:50:22.566  9038  9038 I AndroidRuntime: Using default boot image
-12-15 17:50:22.566  9038  9038 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:50:22.639  9038  9038 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:50:23.672  9038  9038 D AndroidRuntime: Shutting down VM
-12-15 17:50:35.941  9064  9064 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:50:35.944  9064  9064 I AndroidRuntime: Using default boot image
-12-15 17:50:35.944  9064  9064 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:50:36.017  9064  9064 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:50:37.045  9064  9064 D AndroidRuntime: Shutting down VM
-12-15 17:50:39.953  9081  9081 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:50:39.955  9081  9081 I AndroidRuntime: Using default boot image
-12-15 17:50:39.955  9081  9081 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:50:40.029  9081  9081 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:50:41.073  9081  9081 D AndroidRuntime: Shutting down VM
-12-15 17:50:43.984  9099  9099 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:50:43.988  9099  9099 I AndroidRuntime: Using default boot image
-12-15 17:50:43.988  9099  9099 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:50:44.068  9099  9099 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:50:45.119  9099  9099 D AndroidRuntime: Shutting down VM
-12-15 17:50:51.040  9116  9116 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:50:51.043  9116  9116 I AndroidRuntime: Using default boot image
-12-15 17:50:51.043  9116  9116 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:50:51.117  9116  9116 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:50:52.182  9116  9116 D AndroidRuntime: Shutting down VM
-12-15 17:50:55.113  9134  9134 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:50:55.116  9134  9134 I AndroidRuntime: Using default boot image
-12-15 17:50:55.116  9134  9134 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:50:55.193  9134  9134 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:50:56.228  9134  9134 D AndroidRuntime: Shutting down VM
-12-15 17:50:59.145  9153  9153 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:50:59.148  9153  9153 I AndroidRuntime: Using default boot image
-12-15 17:50:59.148  9153  9153 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:50:59.222  9153  9153 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:51:00.275  9153  9153 D AndroidRuntime: Shutting down VM
-12-15 17:51:19.100   527   617 D ActivityManager: freezing 2888 com.borealis.planner
-12-15 17:51:30.760   841   875 V WindowManagerShell: Transition requested: android.os.BinderProxy@7f4894f TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.borealis.planner/.MainActivity } baseActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity} topActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity} origActivity=null realActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity} numActivities=1 lastActiveTime=1340733 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@70eb8dc} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{3bfede5 com.borealis.planner.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-15 17:51:30.761   527  1100 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.borealis.planner/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=2
-12-15 17:51:30.765   527   549 D ActivityManager: sync unfroze 2888 com.borealis.planner for 1
-12-15 17:51:30.773   841   875 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity}
-12-15 17:51:30.776   527  1230 D CoreBackPreview: Window{67736c7 u0 com.borealis.planner/com.borealis.planner.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@20397df, mPriority=0, mIsAnimationCallback=true}
-12-15 17:51:30.781   527   546 V WindowManager: Sent Transition #22 createdAt=12-15 17:51:30.756 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.borealis.planner/.MainActivity } baseActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity} topActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity} origActivity=null realActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity} numActivities=1 lastActiveTime=1340733 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{159d5e1 Task{ce04943 #8 type=standard A=10192:com.borealis.planner}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{f70cf06 com.borealis.planner.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-15 17:51:30.783   527   546 V WindowManager:     info={id=22 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{159d5e1 Task{ce04943 #8 type=standard A=10192:com.borealis.planner}}} m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0xa19d7b3 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{29105b6 Task{1ad5967 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bae5b7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
-12-15 17:51:33.792   527   927 I ImeTracker: com.borealis.planner:a66c9143: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-12-15 17:51:33.792   527   927 I ImeTracker: com.borealis.planner:a66c9143: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-15 17:51:33.797  1545  1545 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.borealis.planner fieldId=0 fieldName=null extras=null}, false)
-12-15 17:51:35.148  9235  9235 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:51:35.165  9235  9235 I AndroidRuntime: Using default boot image
-12-15 17:51:35.167  9235  9235 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:51:35.490  9235  9235 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:51:40.961  9235  9235 D AndroidRuntime: Shutting down VM
-12-15 17:51:44.402  9256  9256 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:51:44.432  9256  9256 I AndroidRuntime: Using default boot image
-12-15 17:51:44.432  9256  9256 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:51:44.829  9256  9256 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:51:53.851  9256  9256 D AndroidRuntime: Shutting down VM
-12-15 17:51:56.904  9278  9278 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:51:56.920  9278  9278 I AndroidRuntime: Using default boot image
-12-15 17:51:56.920  9278  9278 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:51:57.048  9278  9278 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:52:01.360  9278  9278 D AndroidRuntime: Shutting down VM
-12-15 17:52:04.430  9300  9300 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:52:04.444  9300  9300 I AndroidRuntime: Using default boot image
-12-15 17:52:04.445  9300  9300 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:52:04.759  9300  9300 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:52:10.607  9300  9300 D AndroidRuntime: Shutting down VM
-12-15 17:52:13.369  9322  9322 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:52:13.374  9322  9322 I AndroidRuntime: Using default boot image
-12-15 17:52:13.374  9322  9322 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:52:13.685  9322  9322 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:52:19.770  9322  9322 D AndroidRuntime: Shutting down VM
-12-15 17:52:23.230  9345  9345 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:52:23.236  9345  9345 I AndroidRuntime: Using default boot image
-12-15 17:52:23.236  9345  9345 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:52:23.416  9345  9345 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:52:29.077  9345  9345 D AndroidRuntime: Shutting down VM
-12-15 17:52:32.082  9366  9366 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:52:32.095  9366  9366 I AndroidRuntime: Using default boot image
-12-15 17:52:32.096  9366  9366 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:52:32.306  9366  9366 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:52:38.072  9366  9366 D AndroidRuntime: Shutting down VM
-12-15 17:52:41.586  9384  9384 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:52:41.590  9384  9384 I AndroidRuntime: Using default boot image
-12-15 17:52:41.590  9384  9384 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:52:41.706  9384  9384 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:52:55.732  9384  9384 D AndroidRuntime: Shutting down VM
-12-15 17:52:59.051  9402  9402 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:52:59.054  9402  9402 I AndroidRuntime: Using default boot image
-12-15 17:52:59.054  9402  9402 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:52:59.329  9402  9402 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:53:05.480  9402  9402 D AndroidRuntime: Shutting down VM
-12-15 17:53:13.356   527  2088 D CoreBackPreview: Window{67736c7 u0 com.borealis.planner/com.borealis.planner.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@90da95b, mPriority=-1, mIsAnimationCallback=false}
-12-15 17:53:20.595  9474  9474 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:53:20.598  9474  9474 I AndroidRuntime: Using default boot image
-12-15 17:53:20.598  9474  9474 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:53:20.670  9474  9474 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:53:21.700  9474  9474 D AndroidRuntime: Shutting down VM
-12-15 17:53:24.609  9491  9491 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:53:24.613  9491  9491 I AndroidRuntime: Using default boot image
-12-15 17:53:24.613  9491  9491 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:53:24.691  9491  9491 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:53:25.710  9491  9491 D AndroidRuntime: Shutting down VM
-12-15 17:53:28.618  9507  9507 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-15 17:53:28.621  9507  9507 I AndroidRuntime: Using default boot image
-12-15 17:53:28.621  9507  9507 I AndroidRuntime: Leaving lock profiling enabled
-12-15 17:53:28.695  9507  9507 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-15 17:53:29.729  9507  9507 D AndroidRuntime: Shutting down VM
+12-16 03:52:07.385  7660  7660 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:52:07.500  7660  7660 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:52:14.376  7660  7660 D AndroidRuntime: Shutting down VM
+12-16 03:52:20.580  7677  7677 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:52:20.583  7677  7677 I AndroidRuntime: Using default boot image
+12-16 03:52:20.583  7677  7677 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:52:20.681  7677  7677 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:52:26.478  7677  7677 D AndroidRuntime: Shutting down VM
+12-16 03:52:29.518  7698  7698 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:52:29.522  7698  7698 I AndroidRuntime: Using default boot image
+12-16 03:52:29.522  7698  7698 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:52:29.609  7698  7698 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:52:35.372  7698  7698 D AndroidRuntime: Shutting down VM
+12-16 03:52:38.809  7715  7715 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:52:38.814  7715  7715 I AndroidRuntime: Using default boot image
+12-16 03:52:38.819  7715  7715 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:52:38.937  7715  7715 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:52:44.514  7715  7715 D AndroidRuntime: Shutting down VM
+12-16 03:52:52.664   516   535 V WindowManager:     info={id=22 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{fb38438 Task{522f79e #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x1d881df sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{ef144aa Task{4d011be #8 type=standard A=10192:com.borealis.planner}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0xe25fc9e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{d3bae50 token=android.os.Binder@5d6dc13})/@0xdaf0953 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-16 03:52:52.948  1076  1138 D AddWorkspaceItemsTask: Adding item info to workspace: LauncherAppWidgetInfo(id=7 type=WIDGET container=# com.android.launcher3.logger.LauncherAtom$ContainerInfo@21a259b targetComponent=ComponentInfo{com.borealis.planner/com.borealis.planner.widget.TodayWidgetReceiver} screen=1 cell(0,0) span(4,4) minSpan(3,3) rank=0 user=UserHandle{0} title=null providerName=ComponentInfo{com.borealis.planner/com.borealis.planner.widget.TodayWidgetReceiver} appWidgetId=2)
+12-16 03:52:53.168  1076  1138 D AddWorkspaceItemsTask: Adding item info to workspace: LauncherAppWidgetInfo(id=8 type=WIDGET container=# com.android.launcher3.logger.LauncherAtom$ContainerInfo@2928bcc targetComponent=ComponentInfo{com.borealis.planner/com.borealis.planner.widget.MediumWidgetReceiver} screen=2 cell(0,0) span(4,2) minSpan(3,2) rank=0 user=UserHandle{0} title=null providerName=ComponentInfo{com.borealis.planner/com.borealis.planner.widget.MediumWidgetReceiver} appWidgetId=3)
+12-16 03:52:53.701  1076  1076 I LauncherAppWidgetHostView: App widget created with id: 2
+12-16 03:52:53.703  1076  1076 I LauncherAppWidgetHostView: App widget with id: 2 loaded
+12-16 03:52:53.705  1076  1076 D b/267448330: provider: ComponentInfo{com.borealis.planner/com.borealis.planner.widget.TodayWidgetReceiver}, paddedSizes: [368.0x462.4762, 368.0x462.4762, 734.4762x262.09525, 734.4762x262.09525], getMinMaxSizes: Rect(368, 262 - 734, 462)
+12-16 03:52:53.709  1076  1076 I LauncherAppWidgetHostView: App widget created with id: 3
+12-16 03:52:53.710  1076  1076 I LauncherAppWidgetHostView: App widget with id: 3 loaded
+12-16 03:52:53.871  1076  1076 D b/267448330: provider: ComponentInfo{com.borealis.planner/com.borealis.planner.widget.MediumWidgetReceiver}, paddedSizes: [368.0x223.2381, 368.0x223.2381, 734.4762x124.95238, 734.4762x124.95238], getMinMaxSizes: Rect(368, 124 - 734, 223)
+12-16 03:52:53.879   516  2197 D CoreBackPreview: Window{133bdbe u0 com.borealis.planner/com.borealis.planner.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8d2b5fd, mPriority=-1, mIsAnimationCallback=false}
+12-16 03:53:20.915  7828  7828 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:53:20.917  7828  7828 I AndroidRuntime: Using default boot image
+12-16 03:53:20.917  7828  7828 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:53:20.971  7828  7828 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:53:21.998  7828  7828 D AndroidRuntime: Shutting down VM
+12-16 03:53:24.902  7858  7858 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:53:24.904  7858  7858 I AndroidRuntime: Using default boot image
+12-16 03:53:24.905  7858  7858 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:53:24.959  7858  7858 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:53:25.995  7858  7858 D AndroidRuntime: Shutting down VM
+12-16 03:53:28.870  7875  7875 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:53:28.872  7875  7875 I AndroidRuntime: Using default boot image
+12-16 03:53:28.872  7875  7875 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:53:28.925  7875  7875 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:53:29.950  7875  7875 D AndroidRuntime: Shutting down VM
+12-16 03:53:35.832  7892  7892 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:53:35.834  7892  7892 I AndroidRuntime: Using default boot image
+12-16 03:53:35.834  7892  7892 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:53:35.889  7892  7892 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:53:36.905  7892  7892 D AndroidRuntime: Shutting down VM
+12-16 03:53:39.813  7910  7910 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:53:39.815  7910  7910 I AndroidRuntime: Using default boot image
+12-16 03:53:39.815  7910  7910 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:53:39.873  7910  7910 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:53:40.897  7910  7910 D AndroidRuntime: Shutting down VM
+12-16 03:53:43.775  7927  7927 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:53:43.778  7927  7927 I AndroidRuntime: Using default boot image
+12-16 03:53:43.778  7927  7927 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:53:43.829  7927  7927 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:53:44.869  7927  7927 D AndroidRuntime: Shutting down VM
+12-16 03:53:56.780  7953  7953 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:53:56.782  7953  7953 I AndroidRuntime: Using default boot image
+12-16 03:53:56.782  7953  7953 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:53:56.835  7953  7953 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:53:57.858  7953  7953 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@b9bbc; boundsInParent: Rect(0, 0 - 262, 0); boundsInScreen: Rect(651, 496 - 913, 496); boundsInWindow: Rect(651, 496 - 913, 496); packageName: com.borealis.planner; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-16 03:53:57.939  7953  7953 D AndroidRuntime: Shutting down VM
+12-16 03:54:01.900  7982  7982 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:54:01.902  7982  7982 I AndroidRuntime: Using default boot image
+12-16 03:54:01.902  7982  7982 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:54:01.958  7982  7982 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:54:02.980  7982  7982 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ea114; boundsInParent: Rect(0, 0 - 646, 0); boundsInScreen: Rect(267, 496 - 913, 496); boundsInWindow: Rect(267, 496 - 913, 496); packageName: com.borealis.planner; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-16 03:54:03.038  7982  7982 D AndroidRuntime: Shutting down VM
+12-16 03:54:05.926  8000  8000 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:54:05.929  8000  8000 I AndroidRuntime: Using default boot image
+12-16 03:54:05.929  8000  8000 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:54:05.982  8000  8000 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:54:07.005  8000  8000 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ea11f; boundsInParent: Rect(0, 0 - 646, 0); boundsInScreen: Rect(267, 496 - 913, 496); boundsInWindow: Rect(267, 496 - 913, 496); packageName: com.borealis.planner; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-16 03:54:07.066  8000  8000 D AndroidRuntime: Shutting down VM
+12-16 03:54:09.941  8018  8018 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:54:09.943  8018  8018 I AndroidRuntime: Using default boot image
+12-16 03:54:09.943  8018  8018 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:54:09.994  8018  8018 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:54:11.012  8018  8018 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ea12d; boundsInParent: Rect(0, 0 - 646, 0); boundsInScreen: Rect(267, 496 - 913, 496); boundsInWindow: Rect(267, 496 - 913, 496); packageName: com.borealis.planner; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-16 03:54:11.064  8018  8018 D AndroidRuntime: Shutting down VM
+12-16 03:54:22.862  8045  8045 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:54:22.864  8045  8045 I AndroidRuntime: Using default boot image
+12-16 03:54:22.864  8045  8045 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:54:22.916  8045  8045 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:54:23.942  8045  8045 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@c4116; boundsInParent: Rect(0, 0 - 262, 0); boundsInScreen: Rect(651, 496 - 913, 496); boundsInWindow: Rect(651, 496 - 913, 496); packageName: com.borealis.planner; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-16 03:54:23.945  8045  8045 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@e2557; boundsInParent: Rect(0, 0 - 104, 39); boundsInScreen: Rect(177, 804 - 281, 794); boundsInWindow: Rect(177, 804 - 281, 794); packageName: com.borealis.planner; className: android.widget.TextView; text: 6:00 PM; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-16 03:54:23.994  8045  8045 D AndroidRuntime: Shutting down VM
+12-16 03:54:25.406  3501  3524 I orealis.planner: NativeAlloc concurrent copying GC freed 115951(3358KB) AllocSpace objects, 1(16KB) LOS objects, 49% free, 7252KB/14MB, paused 15us,14us total 177.684ms
+12-16 03:54:27.889  8069  8069 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:54:27.892  8069  8069 I AndroidRuntime: Using default boot image
+12-16 03:54:27.892  8069  8069 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:54:27.948  8069  8069 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:54:28.991  8069  8069 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@105c42; boundsInParent: Rect(0, 0 - 646, 0); boundsInScreen: Rect(267, 496 - 913, 496); boundsInWindow: Rect(267, 496 - 913, 496); packageName: com.borealis.planner; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-16 03:54:28.997  8069  8069 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1108f0; boundsInParent: Rect(0, 0 - 815, 49); boundsInScreen: Rect(177, 802 - 992, 794); boundsInWindow: Rect(177, 802 - 992, 794); packageName: com.borealis.planner; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-16 03:54:29.085  8069  8069 D AndroidRuntime: Shutting down VM
+12-16 03:54:31.962  8088  8088 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:54:31.964  8088  8088 I AndroidRuntime: Using default boot image
+12-16 03:54:31.964  8088  8088 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:54:32.016  8088  8088 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:54:33.047  8088  8088 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@105c45; boundsInParent: Rect(0, 0 - 646, 0); boundsInScreen: Rect(267, 496 - 913, 496); boundsInWindow: Rect(267, 496 - 913, 496); packageName: com.borealis.planner; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-16 03:54:33.052  8088  8088 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1108f3; boundsInParent: Rect(0, 0 - 815, 49); boundsInScreen: Rect(177, 802 - 992, 794); boundsInWindow: Rect(177, 802 - 992, 794); packageName: com.borealis.planner; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-16 03:54:33.093  8088  8088 D AndroidRuntime: Shutting down VM
+12-16 03:54:35.975  8105  8105 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:54:35.977  8105  8105 I AndroidRuntime: Using default boot image
+12-16 03:54:35.977  8105  8105 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:54:36.029  8105  8105 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:54:37.048  8105  8105 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@105c51; boundsInParent: Rect(0, 0 - 646, 0); boundsInScreen: Rect(267, 496 - 913, 496); boundsInWindow: Rect(267, 496 - 913, 496); packageName: com.borealis.planner; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-16 03:54:37.052  8105  8105 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1108ff; boundsInParent: Rect(0, 0 - 815, 49); boundsInScreen: Rect(177, 802 - 992, 794); boundsInWindow: Rect(177, 802 - 992, 794); packageName: com.borealis.planner; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-16 03:54:37.137  8105  8105 D AndroidRuntime: Shutting down VM
+12-16 03:54:45.576   824   858 V WindowManagerShell: Transition requested: android.os.BinderProxy@1dd3d4d TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10800000 cmp=com.borealis.planner/.widget.WidgetConfigActivity } baseActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.widget.WidgetConfigActivity} topActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.widget.WidgetConfigActivity} origActivity=null realActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.widget.WidgetConfigActivity} numActivities=1 lastActiveTime=926694 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@a6ec002} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{3348d13 com.borealis.planner.widget.WidgetConfigActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-16 03:54:45.577   516   586 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.borealis.planner/.widget.WidgetConfigActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-16 03:54:45.640   516  2197 D CoreBackPreview: Window{ffe8bad u0 com.borealis.planner/com.borealis.planner.widget.WidgetConfigActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c37273, mPriority=-1, mIsAnimationCallback=false}
+12-16 03:54:45.752   516   535 V WindowManager: Sent Transition #24 createdAt=12-16 03:54:45.568 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10800000 cmp=com.borealis.planner/.widget.WidgetConfigActivity } baseActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.widget.WidgetConfigActivity} topActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.widget.WidgetConfigActivity} origActivity=null realActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.widget.WidgetConfigActivity} numActivities=1 lastActiveTime=926694 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{9743cc7 Task{1a5488a #11 type=standard I=com.borealis.planner/.widget.WidgetConfigActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{9ecb2f4 com.borealis.planner.widget.WidgetConfigActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-16 03:54:45.752   516   535 V WindowManager:     info={id=24 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{9743cc7 Task{1a5488a #11 type=standard I=com.borealis.planner/.widget.WidgetConfigActivity}}} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x9a535a9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{fb38438 Task{522f79e #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x1d881df sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-16 03:54:46.497   516   535 I ActivityTaskManager: Displayed com.borealis.planner/.widget.WidgetConfigActivity for user 0: +801ms
+12-16 03:54:46.499   516  2054 I ImeTracker: com.borealis.planner:a42f349d: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-16 03:54:46.499   516  2054 I ImeTracker: com.borealis.planner:a42f349d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-16 03:54:46.503  1548  1548 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.borealis.planner fieldId=0 fieldName=null extras=null}, false)
+12-16 03:54:46.887   516   586 W InputManager-JNI: Input channel object 'd87c971 Splash Screen com.borealis.planner (client)' was disposed without first being removed with the input manager!
+12-16 03:54:50.008  8139  8139 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:54:50.010  8139  8139 I AndroidRuntime: Using default boot image
+12-16 03:54:50.010  8139  8139 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:54:50.068  8139  8139 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:54:51.083  8139  8139 D AndroidRuntime: Shutting down VM
+12-16 03:54:51.938   824   858 V WindowManagerShell: Transition requested: android.os.BinderProxy@4b797ae TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=false baseIntent=Intent { flg=0x10800000 cmp=com.borealis.planner/.widget.WidgetConfigActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.widget.WidgetConfigActivity} numActivities=0 lastActiveTime=926701 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@f6c94f} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-16 03:54:52.671   516   535 V WindowManager: Sent Transition #25 createdAt=12-16 03:54:51.938 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=false baseIntent=Intent { flg=0x10800000 cmp=com.borealis.planner/.widget.WidgetConfigActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.widget.WidgetConfigActivity} numActivities=0 lastActiveTime=926701 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{9743cc7 Task{1a5488a #11 type=standard I=com.borealis.planner/.widget.WidgetConfigActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-16 03:54:52.671   516   535 V WindowManager:     info={id=25 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{fb38438 Task{522f79e #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x1d881df sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{9743cc7 Task{1a5488a #11 type=standard I=com.borealis.planner/.widget.WidgetConfigActivity}}} m=CLOSE f=NONE leash=Surface(name=Task=11)/@0x9a535a9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{d3bae50 token=android.os.Binder@5d6dc13})/@0xdaf0953 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-16 03:54:53.696   516  2148 D CoreBackPreview: Window{ffe8bad u0 com.borealis.planner/com.borealis.planner.widget.WidgetConfigActivity}: Setting back callback null
+12-16 03:54:53.728   516   586 W InputManager-JNI: Input channel object 'ffe8bad com.borealis.planner/com.borealis.planner.widget.WidgetConfigActivity (client)' was disposed without first being removed with the input manager!
+12-16 03:55:15.791   516  2054 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.borealis.planner/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=2
+12-16 03:55:15.791   824   858 V WindowManagerShell: Transition requested: android.os.BinderProxy@6587ed TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.borealis.planner/.MainActivity } baseActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity} topActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity} origActivity=null realActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity} numActivities=1 lastActiveTime=812807 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@8f34622} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{f3f68b3 com.borealis.planner.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-16 03:55:15.794   824   858 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity}
+12-16 03:55:15.802   516  2054 D CoreBackPreview: Window{133bdbe u0 com.borealis.planner/com.borealis.planner.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@56a7cf6, mPriority=0, mIsAnimationCallback=true}
+12-16 03:55:15.806   516   535 V WindowManager: Sent Transition #27 createdAt=12-16 03:55:15.786 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.borealis.planner/.MainActivity } baseActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity} topActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity} origActivity=null realActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.MainActivity} numActivities=1 lastActiveTime=812807 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{ef144aa Task{4d011be #8 type=standard A=10192:com.borealis.planner}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{522389b com.borealis.planner.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-16 03:55:15.815   516   535 V WindowManager:     info={id=27 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ef144aa Task{4d011be #8 type=standard A=10192:com.borealis.planner}}} m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0xe25fc9e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{fb38438 Task{522f79e #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x1d881df sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-16 03:55:16.863   516  2268 I ImeTracker: com.borealis.planner:418674fe: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-16 03:55:16.864   516  2268 I ImeTracker: com.borealis.planner:418674fe: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-16 03:55:16.873  1548  1548 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.borealis.planner fieldId=0 fieldName=null extras=null}, false)
+12-16 03:55:19.881  8232  8232 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:55:19.885  8232  8232 I AndroidRuntime: Using default boot image
+12-16 03:55:19.885  8232  8232 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:55:19.999  8232  8232 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:55:26.065  8232  8232 D AndroidRuntime: Shutting down VM
+12-16 03:55:28.841  8254  8254 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:55:28.844  8254  8254 I AndroidRuntime: Using default boot image
+12-16 03:55:28.844  8254  8254 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:55:29.135  8254  8254 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:55:35.410  8254  8254 D AndroidRuntime: Shutting down VM
+12-16 03:55:38.114  8276  8276 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:55:38.118  8276  8276 I AndroidRuntime: Using default boot image
+12-16 03:55:38.119  8276  8276 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:55:38.220  8276  8276 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:55:39.379   516  2268 W JobScheduler: Job didn't exist in JobStore: e924bdd #u0a192/6 com.borealis.planner/androidx.work.impl.background.systemjob.SystemJobService
+12-16 03:55:39.382   516  2268 W JobScheduler: Job didn't exist in JobStore: 9676f08 #u0a192/5 com.borealis.planner/androidx.work.impl.background.systemjob.SystemJobService
+12-16 03:55:45.318  8276  8276 D AndroidRuntime: Shutting down VM
+12-16 03:55:48.354  8300  8300 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:55:48.366  8300  8300 I AndroidRuntime: Using default boot image
+12-16 03:55:48.366  8300  8300 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:55:48.566  8300  8300 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:55:56.554  8300  8300 D AndroidRuntime: Shutting down VM
+12-16 03:55:59.159  8322  8322 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:55:59.162  8322  8322 I AndroidRuntime: Using default boot image
+12-16 03:55:59.162  8322  8322 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:55:59.270  8322  8322 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:56:09.662  8322  8322 D AndroidRuntime: Shutting down VM
+12-16 03:56:11.231  8339  8339 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:56:11.234  8339  8339 I AndroidRuntime: Using default boot image
+12-16 03:56:11.234  8339  8339 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:56:11.334  8339  8339 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:56:20.784  8339  8339 D AndroidRuntime: Shutting down VM
+12-16 03:56:22.181   516   535 V WindowManager:     info={id=28 t=TO_FRONT f=0x80 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{fb38438 Task{522f79e #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x1d881df sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{ef144aa Task{4d011be #8 type=standard A=10192:com.borealis.planner}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0xe25fc9e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{d3bae50 token=android.os.Binder@5d6dc13})/@0xdaf0953 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-16 03:56:24.585   516   544 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.widget.screentime.ScreenTimeWidgetProviderReceiver_Receiver} won't be persisted.
+12-16 03:56:26.625   516  2377 D CoreBackPreview: Window{133bdbe u0 com.borealis.planner/com.borealis.planner.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d89725b, mPriority=-1, mIsAnimationCallback=false}
+12-16 03:56:27.392   824   858 V WindowManagerShell: Transition requested: android.os.BinderProxy@304f882 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { dat=borealis://ring/... flg=0x10840000 cmp=com.borealis.planner/.alarm.AlarmActivity } baseActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.alarm.AlarmActivity} topActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.alarm.AlarmActivity} origActivity=null realActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.alarm.AlarmActivity} numActivities=1 lastActiveTime=1028509 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@3619b93} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{4a837d0 com.borealis.planner.alarm.AlarmActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=true topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-16 03:56:27.392   516  1075 I ActivityTaskManager: START u0 {dat=borealis://ring/... flg=0x10040000 cmp=com.borealis.planner/.alarm.AlarmActivity (has extras)} with LAUNCH_SINGLE_INSTANCE from uid 10192 (realCallingUid=10168) (BAL_ALLOW_PENDING_INTENT) result code=0
+12-16 03:56:27.448   516  2042 D CoreBackPreview: Window{959a722 u0 com.borealis.planner/com.borealis.planner.alarm.AlarmActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9573a9c, mPriority=-1, mIsAnimationCallback=false}
+12-16 03:56:27.463   516  2042 D CoreBackPreview: Window{959a722 u0 com.borealis.planner/com.borealis.planner.alarm.AlarmActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b6e21, mPriority=0, mIsAnimationCallback=true}
+12-16 03:56:27.717   516   535 I ActivityTaskManager: Displayed com.borealis.planner/.alarm.AlarmActivity for user 0: +327ms
+12-16 03:56:27.717   516   535 V WindowManager: Sent Transition #30 createdAt=12-16 03:56:27.382 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { dat=borealis://ring/... flg=0x10840000 cmp=com.borealis.planner/.alarm.AlarmActivity } baseActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.alarm.AlarmActivity} topActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.alarm.AlarmActivity} origActivity=null realActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.alarm.AlarmActivity} numActivities=1 lastActiveTime=1028509 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{913c6e8 Task{6b2d5c3 #12 type=standard I=com.borealis.planner/.alarm.AlarmActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{3769101 com.borealis.planner.alarm.AlarmActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=true topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-16 03:56:27.717   516   535 V WindowManager:     info={id=30 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{913c6e8 Task{6b2d5c3 #12 type=standard I=com.borealis.planner/.alarm.AlarmActivity}}} m=OPEN f=NONE p=WCT{RemoteToken{1703ba6 DefaultTaskDisplayArea@181348743}} leash=Surface(name=Task=12)/@0x5bc36fc sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{1703ba6 DefaultTaskDisplayArea@181348743}} m=TO_FRONT f=NONE leash=Surface(name=DefaultTaskDisplayArea)/@0x241987e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-16 03:56:28.735   516   595 I ImeTracker: com.borealis.planner:3584661a: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-16 03:56:28.736   516   595 I ImeTracker: com.borealis.planner:3584661a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-16 03:56:28.778  1548  1548 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.borealis.planner fieldId=0 fieldName=null extras=null}, false)
+12-16 03:56:35.090  8498  8498 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-16 03:56:35.095  8498  8498 I AndroidRuntime: Using default boot image
+12-16 03:56:35.095  8498  8498 I AndroidRuntime: Leaving lock profiling enabled
+12-16 03:56:35.454  8498  8498 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-16 03:56:38.044  8498  8498 D AndroidRuntime: Shutting down VM
+12-16 03:56:39.299   824   858 V WindowManagerShell: Transition requested: android.os.BinderProxy@151ef28 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { dat=borealis://ring/... flg=0x10840000 cmp=com.borealis.planner/.alarm.AlarmActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.alarm.AlarmActivity} numActivities=0 lastActiveTime=1028513 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@7b13441} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-16 03:56:39.749   516  2372 D CoreBackPreview: Window{133bdbe u0 com.borealis.planner/com.borealis.planner.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4c07c81, mPriority=0, mIsAnimationCallback=true}
+12-16 03:56:40.063   516   535 V WindowManager: Sent Transition #31 createdAt=12-16 03:56:39.292 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { dat=borealis://ring/... flg=0x10840000 cmp=com.borealis.planner/.alarm.AlarmActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.borealis.planner/com.borealis.planner.alarm.AlarmActivity} numActivities=0 lastActiveTime=1028513 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{913c6e8 Task{6b2d5c3 #12 type=standard I=com.borealis.planner/.alarm.AlarmActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-16 03:56:40.064   516   535 V WindowManager:     info={id=31 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ef144aa Task{4d011be #8 type=standard A=10192:com.borealis.planner}}} m=TO_FRONT f=NONE leash=Surface(name=Task=8)/@0xe25fc9e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{913c6e8 Task{6b2d5c3 #12 type=standard I=com.borealis.planner/.alarm.AlarmActivity}}} m=CLOSE f=NONE leash=Surface(name=Task=12)/@0x5bc36fc sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-16 03:56:40.806   516  1075 I ImeTracker: com.borealis.planner:5527bf30: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-16 03:56:40.806   516  1075 I ImeTracker: com.borealis.planner:5527bf30: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-16 03:56:40.810  1548  1548 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.borealis.planner fieldId=0 fieldName=null extras=null}, false)
+12-16 03:56:41.119   516  1947 D CoreBackPreview: Window{959a722 u0 com.borealis.planner/com.borealis.planner.alarm.AlarmActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b10197b, mPriority=-1, mIsAnimationCallback=false}
+12-16 03:56:41.302   516  1947 D CoreBackPreview: Window{959a722 u0 com.borealis.planner/com.borealis.planner.alarm.AlarmActivity}: Setting back callback null
+12-16 03:56:41.303   516  1947 W InputManager-JNI: Input channel object '959a722 com.borealis.planner/com.borealis.planner.alarm.AlarmActivity (client)' was disposed without first being removed with the input manager!
