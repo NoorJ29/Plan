@@ -135,20 +135,15 @@ private fun CardBody(
     categoryTint: Color?,
     showDay: Boolean,
 ) {
-    val tint = when {
-        mode == CardMode.Missed -> Aurora.Ember
-        task.done -> Aurora.Borealis
-        task.priority != Priority.NONE -> priorityColor(task.priority)
-        else -> Color.White
-    }
+    val tint = if (mode == CardMode.Missed) Aurora.Ember else Color.White
     val overdue = mode == CardMode.Open && !task.done && task.time != null &&
         (task.day < today || (task.day == today && task.time < nowMinutes))
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(14.dp)
 
     Column(
         Modifier
             .fillMaxWidth()
-            .glass(shape, tint = tint, fillAlpha = if (task.done) 0.03f else 0.06f, strokeAlpha = if (task.done) 0.09f else 0.15f, veil = 0.44f)
+            .glass(shape, tint = tint, fillAlpha = 0.06f, strokeAlpha = 0.15f)
             .clickable(onClick = onExpand)
             .animateContentSize(spring(dampingRatio = 0.85f, stiffness = 500f)),
     ) {
@@ -267,23 +262,11 @@ private fun MetaBit(@DrawableRes icon: Int, text: String, color: Color) {
     }
 }
 
-/** Three ascending bars, lit by priority — readable even without colour. */
+/** Only high priority gets a mark: a small flag. The rest stay quiet. */
 @Composable
 private fun PriorityGlyph(p: Priority) {
-    val color = priorityColor(p)
-    Canvas(Modifier.size(width = 14.dp, height = 14.dp)) {
-        val bw = size.width / 5f
-        for (i in 0..2) {
-            val h = size.height * (0.4f + 0.3f * i)
-            val lit = i < p.weight
-            drawRoundRect(
-                color = if (lit) color else Color.White.copy(alpha = 0.14f),
-                topLeft = Offset(i * bw * 2f, size.height - h),
-                size = Size(bw, h),
-                cornerRadius = CornerRadius(bw / 2f, bw / 2f),
-            )
-        }
-    }
+    if (p != Priority.HIGH) return
+    Icon(painterResource(R.drawable.ic_flag), "High priority", tint = Aurora.Flare, modifier = Modifier.size(16.dp))
 }
 
 @Composable
@@ -385,13 +368,8 @@ fun SwipeBox(
             Row(
                 Modifier
                     .matchParentSize()
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            if (fromStart) listOf(action.color.copy(alpha = 0.32f * strength), Color.Transparent)
-                            else listOf(Color.Transparent, action.color.copy(alpha = 0.32f * strength)),
-                        ),
-                    )
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(action.color.copy(alpha = 0.22f * strength))
                     .padding(horizontal = 22.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = if (fromStart) Arrangement.Start else Arrangement.End,

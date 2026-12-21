@@ -8,6 +8,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,6 +52,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.borealis.planner.ui.theme.Aurora
 import com.borealis.planner.ui.theme.Readout
 import kotlin.math.hypot
@@ -85,38 +88,31 @@ fun rememberHaptics(): Haptics {
 
 // ------------------------------------------------------------------ glass
 
-/** Frosted panel: a dark veil for legibility, a faint top-lit fill, and a light-catching rim. */
+/**
+ * A solid surface with a hairline edge. [tint] only shows on emphasised states (a list's own
+ * colour, a selected option): a faint wash and a tinted edge, never a gradient or glow.
+ */
 fun Modifier.glass(
-    shape: Shape = RoundedCornerShape(24.dp),
+    shape: Shape = RoundedCornerShape(16.dp),
     tint: Color = Color.White,
     fillAlpha: Float = 0.06f,
     strokeAlpha: Float = 0.14f,
-    veil: Float = 0.38f,
-): Modifier = this
-    .clip(shape)
-    .background(Aurora.Night.copy(alpha = veil), shape)
-    .background(
-        Brush.verticalGradient(listOf(tint.copy(alpha = fillAlpha * 1.6f), tint.copy(alpha = fillAlpha * 0.5f))),
-        shape,
-    )
-    .border(
-        1.dp,
-        Brush.linearGradient(
-            listOf(
-                Color.White.copy(alpha = (strokeAlpha * 1.8f).coerceAtMost(1f)),
-                Color.White.copy(alpha = strokeAlpha * 0.25f),
-                tint.copy(alpha = strokeAlpha),
-            ),
-        ),
-        shape,
-    )
+    @Suppress("UNUSED_PARAMETER") veil: Float = 0.38f,
+): Modifier {
+    val tinted = tint != Color.White
+    return this
+        .clip(shape)
+        .background(Aurora.Deep, shape)
+        .then(if (tinted && fillAlpha > 0f) Modifier.background(tint.copy(alpha = (fillAlpha * 0.8f).coerceAtMost(0.12f)), shape) else Modifier)
+        .border(1.dp, if (tinted && strokeAlpha >= 0.3f) tint.copy(alpha = 0.5f) else Aurora.Line, shape)
+}
 
 /** Click with a gentle press-down scale instead of a ripple. */
 @Composable
 fun Modifier.pressable(enabled: Boolean = true, onClick: () -> Unit): Modifier {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val s by animateFloatAsState(if (pressed) 0.96f else 1f, spring(stiffness = Spring.StiffnessMediumLow), label = "press")
+    val s by animateFloatAsState(if (pressed) 0.98f else 1f, tween(if (pressed) 90 else 160), label = "press")
     return this
         .scale(s)
         .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick)
@@ -132,12 +128,12 @@ fun CheckOrb(
     modifier: Modifier = Modifier,
     size: Dp = 26.dp,
     ring: Color = Aurora.Mist,
-    colors: List<Color> = listOf(Aurora.Borealis, Aurora.Glacier),
+    colors: List<Color> = listOf(Aurora.Borealis),
 ) {
     val haptics = rememberHaptics()
     val p by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.5f, stiffness = 320f),
+        animationSpec = tween(200),
         label = "orb",
     )
     val source = remember { MutableInteractionSource() }
@@ -160,10 +156,7 @@ fun CheckOrb(
             style = Stroke(1.7.dp.toPx()),
         )
         if (fill > 0.01f) {
-            drawCircle(
-                brush = Brush.linearGradient(colors, start = Offset(c.x - r, c.y - r), end = Offset(c.x + r, c.y + r)),
-                radius = r * fill.coerceAtMost(1.08f),
-            )
+            drawCircle(color = colors.first(), radius = r * fill.coerceAtMost(1f))
             val t = ((p - 0.3f) / 0.7f).coerceIn(0f, 1f)
             if (t > 0f) {
                 val a = Offset(c.x - r * 0.42f, c.y + r * 0.02f)
@@ -197,29 +190,22 @@ fun GlassChip(
     accent: Color = Aurora.Borealis,
 ) {
     val haptics = rememberHaptics()
-    val fg by animateColorAsState(if (selected) Aurora.Frost else Aurora.Mist, label = "chipFg")
     val shape = RoundedCornerShape(50)
     Row(
         modifier
-            .pressable { haptics.tick(); onClick() }
-            .then(
-                if (selected) {
-                    Modifier
-                        .clip(shape)
-                        .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.10f))), shape)
-                        .border(1.dp, accent.copy(alpha = 0.65f), shape)
-                } else {
-                    Modifier.glass(shape, fillAlpha = 0.05f, strokeAlpha = 0.12f, veil = 0.2f)
-                },
-            )
-            .padding(horizontal = 14.dp, vertical = 9.dp),
+            .heightIn(min = 36.dp)
+            .clip(shape)
+            .background(if (selected) accent.copy(alpha = 0.14f) else Color.Transparent, shape)
+            .border(1.dp, if (selected) accent.copy(alpha = 0.6f) else Aurora.Line, shape)
+            .clickable { haptics.tick(); onClick() }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(painterResource(icon), null, tint = if (selected) accent else fg, modifier = Modifier.size(16.dp))
+            Icon(painterResource(icon), null, tint = if (selected) accent else Aurora.Mist, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = if (selected) Aurora.Frost else Aurora.Mist, maxLines = 1)
     }
 }
 
@@ -240,22 +226,25 @@ fun PillButton(
         Tone.Danger -> Aurora.Flare
     }
     val haptics = rememberHaptics()
+    val shape = RoundedCornerShape(50)
     Row(
         modifier
-            .pressable { haptics.tick(); onClick() }
-            .glass(RoundedCornerShape(50), tint = color, fillAlpha = 0.07f, strokeAlpha = 0.22f, veil = 0.15f)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .heightIn(min = 36.dp)
+            .clip(shape)
+            .border(1.dp, Aurora.Line, shape)
+            .clickable { haptics.tick(); onClick() }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(painterResource(icon), null, tint = color, modifier = Modifier.size(15.dp))
+            Icon(painterResource(icon), null, tint = color, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1)
     }
 }
 
-/** The one bright button on a screen. */
+/** The main action on a screen: a solid accent button. */
 @Composable
 fun GlowButton(
     text: String,
@@ -265,26 +254,23 @@ fun GlowButton(
     @DrawableRes icon: Int? = null,
 ) {
     val haptics = rememberHaptics()
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(14.dp)
     Row(
         modifier
-            .height(54.dp)
-            .pressable(enabled) { haptics.confirm(); onClick() }
+            .height(52.dp)
             .clip(shape)
-            .background(
-                if (enabled) Brush.linearGradient(listOf(Aurora.Borealis, Aurora.Glacier, Aurora.Ion))
-                else Brush.linearGradient(listOf(Aurora.Haze, Aurora.Haze)),
-                shape,
-            )
+            .background(if (enabled) Aurora.Borealis else Aurora.Panel, shape)
+            .clickable(enabled = enabled) { haptics.confirm(); onClick() }
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
+        val fg = if (enabled) Aurora.Night else Aurora.Haze
         if (icon != null) {
-            Icon(painterResource(icon), null, tint = Aurora.Night, modifier = Modifier.size(20.dp))
+            Icon(painterResource(icon), null, tint = fg, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleMedium, color = Aurora.Night)
+        Text(text, style = MaterialTheme.typography.titleMedium, color = fg)
     }
 }
 
@@ -300,18 +286,19 @@ fun IconOrb(
     val haptics = rememberHaptics()
     Box(
         modifier
-            .size(size)
-            .pressable { haptics.tick(); onClick() }
-            .glass(CircleShape, fillAlpha = 0.06f, strokeAlpha = 0.16f, veil = 0.25f),
+            .size(maxOf(size, 40.dp))
+            .clip(CircleShape)
+            .clickable { haptics.tick(); onClick() },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), contentDescription, tint = tint, modifier = Modifier.size(size * 0.45f))
+        Icon(painterResource(icon), contentDescription, tint = tint, modifier = Modifier.size(22.dp))
     }
 }
 
+/** A small label above a title: sentence case, secondary colour. */
 @Composable
 fun Eyebrow(text: String, modifier: Modifier = Modifier, color: Color = Aurora.Mist) {
-    Text(text.uppercase(), style = MaterialTheme.typography.labelSmall, color = color, modifier = modifier, maxLines = 1)
+    Text(text, style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), color = color, modifier = modifier, maxLines = 1)
 }
 
 @Composable
@@ -325,15 +312,13 @@ fun SectionHeader(
     Row(
         modifier
             .fillMaxWidth()
-            .padding(PaddingValues(start = 4.dp, end = 2.dp, top = 18.dp, bottom = 8.dp)),
+            .padding(PaddingValues(start = 4.dp, end = 2.dp, top = 22.dp, bottom = 8.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(6.dp).clip(CircleShape).background(color))
-        Spacer(Modifier.width(8.dp))
-        Eyebrow(title, color = color)
+        Text(title, style = MaterialTheme.typography.titleSmall, color = if (color == Aurora.Mist) Aurora.Frost else color)
         if (count != null) {
             Spacer(Modifier.width(8.dp))
-            Text("$count", style = Readout, color = color.copy(alpha = 0.7f))
+            Text("$count", style = Readout.copy(fontSize = 14.sp), color = Aurora.Mist)
         }
         Spacer(Modifier.weight(1f))
         trailing?.invoke()
@@ -358,13 +343,8 @@ fun SettingRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Box(
-                Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(iconTint.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(icon), null, tint = iconTint, modifier = Modifier.size(19.dp))
-            }
-            Spacer(Modifier.width(14.dp))
+            Icon(painterResource(icon), null, tint = Aurora.Mist, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(16.dp))
         }
         androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = Aurora.Frost)
@@ -396,8 +376,8 @@ fun AuroraSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
             checkedTrackColor = Aurora.Borealis,
             checkedBorderColor = Aurora.Borealis,
             uncheckedThumbColor = Aurora.Mist,
-            uncheckedTrackColor = Color(0x22FFFFFF),
-            uncheckedBorderColor = Color(0x33FFFFFF),
+            uncheckedTrackColor = Aurora.Panel,
+            uncheckedBorderColor = Aurora.Line,
         ),
     )
 }

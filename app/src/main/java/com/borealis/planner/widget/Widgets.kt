@@ -163,7 +163,7 @@ private fun color(argb: Int) = ColorProvider(Color(argb))
 
 private fun withAlpha(argb: Int, a: Float): Int = (((a.coerceIn(0f, 1f) * 255).toInt()) shl 24) or (argb and 0x00FFFFFF)
 
-private const val EMBER = 0xFFFFB65C.toInt()
+private const val EMBER = 0xFFE9B45C.toInt()
 
 // =================================================================== the four sizes
 
@@ -261,7 +261,7 @@ private fun model(state: PlannerState, appWidgetId: Int): Model {
         return Model(
             appWidgetId, null, tomorrow, today, day,
             title = if (tomorrow) "Tomorrow" else "Today",
-            eyebrow = Day.eyebrow(day),
+            eyebrow = Day.short(day),
             open = open,
             done = done,
             next = if (tomorrow) open.firstOrNull() else PlannerLogic.nextUp(state, today, Day.minutesNow()),
@@ -282,7 +282,7 @@ private fun model(state: PlannerState, appWidgetId: Int): Model {
     return Model(
         appWidgetId, listId, false, today, today,
         title = PlannerLogic.listName(state, listId),
-        eyebrow = (parent?.name?.let { "$it ›" } ?: if (listId == PlannerLogic.INBOX) "No list" else "List").uppercase(),
+        eyebrow = parent?.name?.let { "$it ›" } ?: if (listId == PlannerLogic.INBOX) "No list" else "List",
         open = open,
         done = done,
         next = open.firstOrNull(),
@@ -374,7 +374,7 @@ private fun Plus(m: Model, sizeDp: Float) {
 
 @Composable
 private fun PriorityTick(p: Priority) {
-    if (p == Priority.NONE) return
+    if (p != Priority.HIGH) return
     Spacer(GlanceModifier.width(6.dp))
     Box(GlanceModifier.width(3.dp).height(14.dp).cornerRadius(2.dp).background(color(WidgetPalettes.priority(p)))) {}
 }
@@ -454,8 +454,8 @@ private fun StripLayout(m: Model, use24: Boolean, widthDp: Float) {
         Spacer(GlanceModifier.width(10.dp))
         Column(GlanceModifier.defaultWeight().clickable(openList(context, m.listId))) {
             Text(
-                (m.title + " · " + if (m.left == 0) "clear" else "${m.left} left").uppercase(),
-                style = TextStyle(color = color(m.palette.accent), fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                m.title + " · " + if (m.left == 0) "all done" else "${m.left} left",
+                style = TextStyle(color = color(m.palette.muted), fontSize = 11.sp, fontWeight = FontWeight.Medium),
                 maxLines = 1,
             )
             Text(
@@ -499,8 +499,8 @@ private fun SmallLayout(m: Model, use24: Boolean, heightDp: Float) {
         ) {
             Column(GlanceModifier.defaultWeight()) {
                 Text(
-                    (if (m.listId == null) Day.short(m.day) else m.eyebrow).uppercase(),
-                    style = TextStyle(color = color(m.palette.accent), fontSize = 9.5.sp, fontWeight = FontWeight.Bold),
+                    if (m.listId == null) Day.short(m.day) else m.eyebrow,
+                    style = TextStyle(color = color(m.palette.muted), fontSize = 11.sp, fontWeight = FontWeight.Medium),
                     maxLines = 1,
                 )
                 Text(
@@ -556,8 +556,8 @@ private fun MediumLayout(m: Model, use24: Boolean, widthDp: Float, heightDp: Flo
         Column(GlanceModifier.width(leftW.dp).fillMaxHeight()) {
             Column(GlanceModifier.fillMaxWidth().clickable(cycle(m.appWidgetId))) {
                 Text(
-                    (if (m.listId == null) Day.short(m.day) else m.eyebrow).uppercase(),
-                    style = TextStyle(color = color(m.palette.accent), fontSize = 9.5.sp, fontWeight = FontWeight.Bold),
+                    if (m.listId == null) Day.short(m.day) else m.eyebrow,
+                    style = TextStyle(color = color(m.palette.muted), fontSize = 11.sp, fontWeight = FontWeight.Medium),
                     maxLines = 1,
                 )
                 Text(
@@ -694,7 +694,7 @@ private fun LargeLayout(m: Model, state: PlannerState, showDone: Boolean, use24:
             Column(GlanceModifier.defaultWeight().clickable(openList(context, m.listId))) {
                 Text(
                     m.eyebrow,
-                    style = TextStyle(color = color(m.palette.accent), fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = color(m.palette.muted), fontSize = 12.sp, fontWeight = FontWeight.Medium),
                     maxLines = 1,
                 )
                 Text(
@@ -781,8 +781,8 @@ private fun HeaderRow(h: Line.Header, m: Model) {
         Box(GlanceModifier.size(8.dp).cornerRadius(4.dp).background(color(h.colorArgb))) {}
         Spacer(GlanceModifier.width(7.dp))
         Text(
-            h.name.uppercase(),
-            style = TextStyle(color = color(h.colorArgb), fontSize = 10.5.sp, fontWeight = FontWeight.Bold),
+            h.name,
+            style = TextStyle(color = color(m.palette.text), fontSize = 12.5.sp, fontWeight = FontWeight.Bold),
             maxLines = 1,
             modifier = GlanceModifier.defaultWeight(),
         )
@@ -874,8 +874,8 @@ private fun StepRow(s: Line.Step, m: Model) {
 private fun DoneRow(d: Line.DoneDivider, m: Model) {
     Row(GlanceModifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            "DONE · ${d.count}",
-            style = TextStyle(color = color(m.palette.accent), fontSize = 10.sp, fontWeight = FontWeight.Bold),
+            "Done · ${d.count}",
+            style = TextStyle(color = color(m.palette.muted), fontSize = 11.sp, fontWeight = FontWeight.Medium),
         )
     }
 }

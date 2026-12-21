@@ -35,51 +35,23 @@ data class WidgetPalette(
 private fun c(v: Long): Int = v.toInt()
 
 object WidgetPalettes {
-    fun of(theme: WidgetTheme): WidgetPalette = when (theme) {
-        WidgetTheme.AURORA -> WidgetPalette(
-            c(0xFF0F1A33), c(0xFF060912), c(0xFF46F5B0), c(0xFF3FD8FF), c(0xFFA08BFF),
-            c(0xFF46F5B0), c(0xFF3FD8FF), c(0xFFEAF2FF), c(0xFF93A1C0), c(0xFF060912),
-        )
-        WidgetTheme.NEBULA -> WidgetPalette(
-            c(0xFF1C1033), c(0xFF0A0614), c(0xFFB07CFF), c(0xFFFF6FD8), c(0xFF6E8BFF),
-            c(0xFFFF7AD9), c(0xFFB07CFF), c(0xFFF6EDFF), c(0xFFA996C4), c(0xFF140A22),
-        )
-        WidgetTheme.GLACIER -> WidgetPalette(
-            c(0xFF0C2436), c(0xFF04101A), c(0xFF5FE6FF), c(0xFFBFF4FF), c(0xFF2FBFA8),
-            c(0xFF7CEBFF), c(0xFFBFF4FF), c(0xFFEFFBFF), c(0xFF8FB3C4), c(0xFF04101A),
-        )
-        WidgetTheme.EMBER -> WidgetPalette(
-            c(0xFF2B1411), c(0xFF0E0607), c(0xFFFFB65C), c(0xFFFF5E8E), c(0xFFFFE08A),
-            c(0xFFFFB65C), c(0xFFFF7A6B), c(0xFFFFF3EA), c(0xFFC4A193), c(0xFF1A0A07),
-        )
-        WidgetTheme.ECLIPSE -> WidgetPalette(
-            c(0xFF161618), c(0xFF050505), c(0xFF8A8A8A), c(0xFF5A5A5A), c(0xFFB5B5B5),
-            c(0xFFF5F5F5), c(0xFFBDBDBD), c(0xFFF7F7F7), c(0xFF9A9A9A), c(0xFF0A0A0A),
-        )
-    }
+    /** One quiet palette for every widget: a solid dark surface, light text, the green accent. */
+    private val ink = WidgetPalette(
+        c(0xFF17191D), c(0xFF17191D), c(0xFF2B2E35), c(0xFF2B2E35), c(0xFF2B2E35),
+        c(0xFF63D2A1), c(0xFF63D2A1), c(0xFFECEDEF), c(0xFFA3A8B1), c(0xFF0F1012),
+    )
+
+    @Suppress("UNUSED_PARAMETER")
+    fun of(theme: WidgetTheme): WidgetPalette = ink
 
     /** The theme's palette re-lit in a list's colour, so each list's widget glows in its own hue. */
-    fun tinted(base: WidgetPalette, argb: Int): WidgetPalette {
-        fun mix(a: Int, b: Int, t: Float): Int = Color.argb(
-            255,
-            (Color.red(a) * (1 - t) + Color.red(b) * t).toInt(),
-            (Color.green(a) * (1 - t) + Color.green(b) * t).toInt(),
-            (Color.blue(a) * (1 - t) + Color.blue(b) * t).toInt(),
-        )
-        return base.copy(
-            glowA = argb,
-            glowB = mix(argb, base.glowB, 0.55f),
-            glowC = mix(argb, base.glowC, 0.7f),
-            accent = argb,
-            accent2 = mix(argb, Color.WHITE, 0.35f),
-            baseTop = mix(base.baseTop, argb, 0.10f),
-        )
-    }
+    /** A list's widget: the same surface, with the list's colour on its dot, ticks and progress. */
+    fun tinted(base: WidgetPalette, argb: Int): WidgetPalette = base.copy(accent = argb, accent2 = argb)
 
     fun priority(p: Priority): Int = when (p) {
-        Priority.HIGH -> c(0xFFFF5E8E)
-        Priority.MEDIUM -> c(0xFFFFB65C)
-        Priority.LOW -> c(0xFF3FD8FF)
+        Priority.HIGH -> c(0xFFF07A6A)
+        Priority.MEDIUM -> Color.TRANSPARENT
+        Priority.LOW -> Color.TRANSPARENT
         Priority.NONE -> Color.TRANSPARENT
     }
 }
@@ -116,46 +88,15 @@ object WidgetArt {
         val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
         cv.clipPath(Path().apply { addRoundRect(rect, r, r, Path.Direction.CW) })
 
-        val op = style.opacity.coerceIn(0.2f, 1f)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.shader = LinearGradient(
-            0f, 0f, 0f, h.toFloat(),
-            withAlpha(p.baseTop, op), withAlpha(p.baseBottom, op), Shader.TileMode.CLAMP,
-        )
-        cv.drawRect(rect, paint)
-
-        val k = (0.55f + 0.45f * level / 8f) * (0.45f + 0.55f * op)
-        val span = max(w, h).toFloat()
-        fun glow(cx: Float, cy: Float, radius: Float, color: Int, a: Float) {
-            paint.shader = RadialGradient(
-                cx, cy, radius,
-                intArrayOf(withAlpha(color, a), withAlpha(color, a * 0.35f), withAlpha(color, 0f)),
-                floatArrayOf(0f, 0.55f, 1f),
-                Shader.TileMode.CLAMP,
-            )
-            cv.drawRect(rect, paint)
-        }
-        glow(w * 0.10f, -h * 0.20f, span * 0.80f, p.glowA, 0.55f * k)
-        glow(w * 1.00f, h * 0.10f, span * 0.55f, p.glowB, 0.38f * k)
-        glow(w * 0.55f, h * 1.25f, span * 0.75f, p.glowC, 0.42f * k)
-
-        paint.shader = LinearGradient(
-            0f, 0f, w * 0.7f, h.toFloat(),
-            Color.argb((32 * op).toInt() + 8, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP,
-        )
-        cv.drawRect(rect, paint)
-
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = withAlpha(p.baseTop, 0.97f) }
+        cv.drawRect(rect, fill)
         val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.style = Paint.Style.STROKE
-            strokeWidth = 1.1f * scale
-            shader = LinearGradient(
-                0f, 0f, w.toFloat(), h.toFloat(),
-                Color.argb(110, 255, 255, 255), Color.argb(18, 255, 255, 255), Shader.TileMode.CLAMP,
-            )
+            strokeWidth = 1f * scale
+            color = p.glowA
         }
         val inset = rim.strokeWidth / 2f
         cv.drawRoundRect(RectF(inset, inset, w - inset, h - inset), r - inset, r - inset, rim)
-
         cache.put(key, bmp)
         return bmp
     }

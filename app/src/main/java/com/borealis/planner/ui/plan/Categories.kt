@@ -207,7 +207,7 @@ fun CategoryManagerSheet(state: PlannerState, store: PlannerStore, onDismiss: ()
         onDismissRequest = onDismiss,
         sheetState = sheet,
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-        containerColor = Color(0xF50B1222),
+        containerColor = Aurora.Panel,
         contentColor = Aurora.Frost,
         scrimColor = Color(0xA6000000),
     ) {

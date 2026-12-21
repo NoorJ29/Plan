@@ -115,7 +115,7 @@ fun PlanScreen(
     val missed = remember(state, day, today) { if (day == today) PlannerLogic.missed(state, today) else emptyList() }
     val dayTasks = remember(state, day) { PlannerLogic.dayTasks(state, day) }
     val progress = PlannerLogic.progress(state, day)
-    val grouped = state.settings.groupByCategory && state.categories.isNotEmpty()
+    val grouped = state.categories.isNotEmpty()
     val labelOf: (Task) -> String? = { t -> PlannerLogic.pathLabel(state, t.categoryId) }
     val tintOf: (Task) -> Color? = { t -> categoryColor(state, t.categoryId) }
 
@@ -173,12 +173,7 @@ fun PlanScreen(
             item(key = "switcher") {
                 DaySwitcher(today, day, onSelectDay, Modifier.padding(top = 20.dp, bottom = 4.dp))
             }
-            if (day == today && now >= 17 * 60) {
-                item(key = "evening") {
-                    val tomorrowCount = PlannerLogic.dayTasks(state, today + 1).size
-                    EveningCard(tomorrowCount, PlannerLogic.undated(state).size, open.size) { onSelectDay(today + 1) }
-                }
-            }
+
             if (missed.isNotEmpty()) {
                 item(key = "missed-header") {
                     SectionHeader("Couldn't finish", count = missed.size, color = Aurora.Ember) {
@@ -209,27 +204,9 @@ fun PlanScreen(
                 item(key = "empty") { EmptyDay(day, today) { onAdd(null) } }
             }
             if (open.isNotEmpty()) {
-                item(key = "open-header") {
-                    SectionHeader(
-                        when {
-                            day == today -> "Left to do"
-                            day < today -> "Not done"
-                            else -> "Planned"
-                        },
-                        count = open.size,
-                        color = Aurora.Glacier,
-                    ) {
-                        if (state.categories.isNotEmpty()) {
-                            Text(
-                                if (grouped) "By time" else "By list",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = Aurora.Mist,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable { store.settings { it.copy(groupByCategory = !it.groupByCategory) } }
-                                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                            )
-                        }
+                if (!grouped) {
+                    item(key = "open-header") {
+                        SectionHeader(if (day < today) "Not done" else "To do", count = open.size)
                     }
                 }
                 if (grouped) {
@@ -359,28 +336,18 @@ private fun CategoryHeader(
     Row(
         modifier
             .fillMaxWidth()
-            .padding(top = 12.dp, bottom = 4.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .padding(top = 16.dp, bottom = 2.dp)
+            .clip(RoundedCornerShape(12.dp))
             .clickable { haptics.tick(); onOpen() }
             .padding(start = 6.dp, end = 0.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(12.dp).clip(CircleShape).background(color))
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.titleMedium, color = Aurora.Frost, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (open == 1) "1 left" else "$open left", style = Readout, color = color)
-                if (total > 0) {
-                    Spacer(Modifier.width(8.dp))
-                    Box(Modifier.width(56.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.08f))) {
-                        Box(Modifier.fillMaxHeight().fillMaxWidth(done / total.toFloat()).clip(RoundedCornerShape(2.dp)).background(color))
-                    }
-                    Spacer(Modifier.width(6.dp))
-                    Text("$done/$total done", style = Readout, color = Aurora.Haze)
-                }
-            }
-        }
+        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(12.dp))
+        Text(name, style = MaterialTheme.typography.titleMedium, color = Aurora.Frost, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Spacer(Modifier.width(8.dp))
+        Text("$open", style = Readout.copy(fontSize = 14.sp), color = Aurora.Mist)
+        Spacer(Modifier.weight(1f))
         Box(
             Modifier.size(40.dp).clip(CircleShape).clickable { haptics.tick(); onAdd() },
             contentAlignment = Alignment.Center,
@@ -430,125 +397,50 @@ private fun PlanHeader(
     val phrase = if (day == today || day == today + 1 || day == today - 1) label.lowercase() else label
     val firstTimed = dayTasks.filter { !it.done && it.time != null }.minByOrNull { it.time ?: 0 }
 
-    val headline: String
-    val sub: String
-    when {
-        day == today -> when {
-            progress.total == 0 -> {
-                headline = "Clear sky"
-                sub = if (missedCount > 0) "Nothing planned yet. $missedCount left over from before — see below."
-                else "Nothing planned yet. Add what matters today."
-            }
-            progress.left == 0 -> {
-                headline = "All clear"
-                sub = "All ${progress.total} done. The sky is yours."
-            }
-            else -> {
-                headline = "${progress.left} left"
-                sub = buildString {
-                    append("${progress.done} of ${progress.total} done")
-                    if (next != null) {
-                        append(" · Next: ")
-                        append(next.title)
-                        next.time?.let { append(" at ").append(Day.formatTime(it, use24)) }
-                    }
-                }
-            }
-        }
-        day > today -> if (progress.total == 0) {
-            headline = "Open day"
-            sub = "Nothing planned for $phrase yet."
-        } else {
-            headline = "${progress.total} planned"
-            sub = buildString {
-                append("for $phrase")
-                firstTimed?.time?.let { append(" · first at ").append(Day.formatTime(it, use24)) }
-            }
-        }
-        else -> if (progress.total == 0) {
-            headline = "Quiet day"
-            sub = "Nothing was planned for $phrase."
-        } else {
-            headline = "${progress.done}/${progress.total} done"
-            sub = if (progress.left == 0) "Everything got done." else "${progress.left} didn't get done."
-        }
+    val title = when (day) {
+        today -> "Today"
+        today + 1 -> "Tomorrow"
+        else -> Day.label(day, today)
+    }
+    val status = when {
+        progress.total == 0 -> "Nothing planned"
+        progress.left == 0 -> "All ${progress.total} done"
+        day > today -> "${progress.total} planned"
+        else -> "${progress.left} of ${progress.total} left"
+    }
+    val detail = when {
+        next != null -> "Next: " + next.title + (next.time?.let { " at " + Day.formatTime(it, use24) } ?: "")
+        day > today && firstTimed != null -> "First at " + Day.formatTime(firstTimed.time ?: 0, use24) + ": " + firstTimed.title
+        day == today && progress.total == 0 && missedCount > 0 -> "$missedCount left over from before, below."
+        else -> null
     }
 
-    val fontSize = when {
-        headline.length <= 6 -> 46.sp
-        headline.length <= 9 -> 38.sp
-        else -> 31.sp
-    }
-
-    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().padding(start = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Eyebrow(Day.eyebrow(day), color = if (day == today) Aurora.Borealis else Aurora.Mist, modifier = Modifier.weight(1f))
-            IconOrb(R.drawable.ic_settings, "Settings", onClick = onOpenSettings, size = 40.dp)
+            Text(title, style = MaterialTheme.typography.displayMedium, color = Aurora.Frost, modifier = Modifier.weight(1f))
+            IconOrb(R.drawable.ic_settings, "Settings", onClick = onOpenSettings)
         }
-        Spacer(Modifier.height(4.dp))
         Text(
-            headline,
-            style = TextStyle(
-                fontFamily = Unbounded,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                fontSize = fontSize,
-                lineHeight = fontSize * 1.1f,
-                letterSpacing = (-1).sp,
-                brush = Brush.linearGradient(listOf(Aurora.Frost, Aurora.Glacier, Aurora.Borealis)),
-            ),
-            maxLines = 1,
-            softWrap = false,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            sub,
-            style = MaterialTheme.typography.bodyLarge,
+            java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM").format(Day.date(day)) + " · " + status,
+            style = MaterialTheme.typography.bodyMedium,
             color = Aurora.Mist,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
         )
+        if (detail != null) {
+            Spacer(Modifier.height(2.dp))
+            Text(detail, style = MaterialTheme.typography.bodyMedium, color = Aurora.Frost, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         if (progress.total > 0) {
             Spacer(Modifier.height(14.dp))
-            Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.08f))) {
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Aurora.Line)) {
                 Box(
                     Modifier
                         .fillMaxHeight()
-                        .fillMaxWidth(progress.fraction.coerceIn(0.02f, 1f))
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(Brush.horizontalGradient(listOf(Aurora.Borealis, Aurora.Glacier, Aurora.Ion))),
+                        .fillMaxWidth(progress.fraction.coerceIn(0.01f, 1f))
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(Aurora.Borealis),
                 )
             }
         }
-    }
-}
-
-/** After 5 pm: a nudge to set up tomorrow before the day ends. */
-@Composable
-private fun EveningCard(tomorrowCount: Int, undatedCount: Int, leftToday: Int, onPlan: () -> Unit) {
-    Row(
-        Modifier
-            .padding(top = 14.dp)
-            .fillMaxWidth()
-            .glass(RoundedCornerShape(22.dp), tint = Aurora.Ion, veil = 0.42f)
-            .clickable(onClick = onPlan)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(painterResource(R.drawable.ic_moon), null, tint = Aurora.Ion, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text("Plan tomorrow", style = MaterialTheme.typography.titleMedium, color = Aurora.Frost)
-            Text(
-                buildList {
-                    add(if (tomorrowCount == 0) "Nothing planned yet" else "$tomorrowCount planned")
-                    if (leftToday > 0) add("$leftToday still open today")
-                    if (undatedCount > 0) add("$undatedCount waiting in lists")
-                }.joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = Aurora.Mist,
-            )
-        }
-        Icon(painterResource(R.drawable.ic_chevron_right), null, tint = Aurora.Mist, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -562,7 +454,7 @@ private fun DaySwitcher(today: Long, day: Long, onSelect: (Long) -> Unit, modifi
         modifier
             .fillMaxWidth()
             .height(52.dp)
-            .glass(RoundedCornerShape(18.dp), veil = 0.45f)
+            .glass(RoundedCornerShape(14.dp))
             .padding(4.dp),
     ) {
         val seg = maxWidth / 2
@@ -574,8 +466,8 @@ private fun DaySwitcher(today: Long, day: Long, onSelect: (Long) -> Unit, modifi
                 .width(seg)
                 .fillMaxHeight()
                 .clip(shape)
-                .background(Brush.linearGradient(listOf(Aurora.Borealis.copy(alpha = 0.26f), Aurora.Glacier.copy(alpha = 0.14f))))
-                .border(1.dp, Aurora.Borealis.copy(alpha = 0.5f), shape),
+                .background(Aurora.Panel)
+                .border(1.dp, Aurora.Line, shape),
         )
         Row(Modifier.fillMaxSize()) {
             Segment("Today", R.drawable.ic_sun, index == 0) { onSelect(today) }
@@ -643,29 +535,5 @@ private fun EmptyDay(day: Long, today: Long, onAdd: () -> Unit) {
 
 @Composable
 private fun AddOrb(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val haptics = rememberHaptics()
-    val glow by rememberInfiniteTransition(label = "add").animateFloat(
-        0f, 1f, infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "addGlow",
-    )
-    Box(modifier.size(92.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawCircle(
-                Brush.radialGradient(listOf(Aurora.Borealis.copy(alpha = 0.30f + 0.18f * glow), Color.Transparent)),
-                radius = size.minDimension / 2f,
-            )
-        }
-        Box(
-            Modifier
-                .size(62.dp)
-                .pressable {
-                    haptics.confirm()
-                    onClick()
-                }
-                .clip(CircleShape)
-                .background(Brush.linearGradient(listOf(Aurora.Borealis, Aurora.Glacier, Aurora.Ion))),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(R.drawable.ic_add), "Add task", tint = Aurora.Night, modifier = Modifier.size(28.dp))
-        }
-    }
+    com.borealis.planner.ui.lists.AddButton(onClick, modifier.padding(4.dp), "Add a task")
 }

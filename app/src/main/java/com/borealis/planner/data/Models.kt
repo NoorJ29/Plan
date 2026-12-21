@@ -94,10 +94,10 @@ data class Category(
 
 object CategoryPalette {
     val colors: LongArray = longArrayOf(
-        0xFF46F5B0, 0xFF3FD8FF, 0xFFA08BFF, 0xFFFFB65C,
-        0xFFFF5E8E, 0xFFFFE066, 0xFF6FA8FF, 0xFFB8F26B,
+        0xFF63D2A1, 0xFF6BB8E8, 0xFFA79BF0, 0xFFE9B45C,
+        0xFFEE8A9A, 0xFFD9C95F, 0xFF7FA6F5, 0xFFA8D46F,
     )
-    val names = listOf("Aurora", "Glacier", "Ion", "Ember", "Flare", "Sun", "Sky", "Lime")
+    val names = listOf("Green", "Blue", "Violet", "Amber", "Rose", "Yellow", "Periwinkle", "Lime")
     fun argb(index: Int): Int = colors[Math.floorMod(index, colors.size)].toInt()
 }
 

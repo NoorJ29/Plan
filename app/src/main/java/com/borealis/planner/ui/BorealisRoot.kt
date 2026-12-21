@@ -18,6 +18,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +54,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -72,7 +75,6 @@ import com.borealis.planner.ui.components.glass
 import com.borealis.planner.ui.components.pressable
 import com.borealis.planner.ui.lists.ListDetailScreen
 import com.borealis.planner.ui.lists.ListsScreen
-import com.borealis.planner.ui.lists.UpcomingScreen
 import com.borealis.planner.ui.plan.CategoryManagerSheet
 import com.borealis.planner.ui.plan.EditorTarget
 import com.borealis.planner.ui.plan.PlanScreen
@@ -85,9 +87,8 @@ import com.borealis.planner.ui.theme.Aurora
 import com.borealis.planner.update.Updater
 
 enum class Tab(val label: String, @DrawableRes val icon: Int) {
-    TODAY("Today", R.drawable.ic_sun),
     LISTS("Lists", R.drawable.ic_folder),
-    UPCOMING("Upcoming", R.drawable.ic_calendar),
+    TODAY("Today", R.drawable.ic_sun),
 }
 
 @Composable
@@ -95,7 +96,7 @@ fun BorealisRoot(store: PlannerStore, addRequest: MutableState<Long?>, openReque
     val state by store.state.collectAsStateWithLifecycle()
     val today = if (state.lastRollover > 0) state.lastRollover else Day.today()
 
-    var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
+    var tab by rememberSaveable { mutableStateOf(Tab.LISTS) }
     var day by rememberSaveable { mutableLongStateOf(today) }
     var seenToday by rememberSaveable { mutableLongStateOf(today) }
     /** The list open on top of the tabs: a category id, [PlannerLogic.INBOX], or null. */
@@ -156,11 +157,11 @@ fun BorealisRoot(store: PlannerStore, addRequest: MutableState<Long?>, openReque
         }
     }
 
-    BackHandler(enabled = settingsOpen || openList != null || tab != Tab.TODAY) {
+    BackHandler(enabled = settingsOpen || openList != null || tab != Tab.LISTS) {
         when {
             settingsOpen -> settingsOpen = false
             openList != null -> openList = null
-            else -> tab = Tab.TODAY
+            else -> tab = Tab.LISTS
         }
     }
 
@@ -205,26 +206,10 @@ fun BorealisRoot(store: PlannerStore, addRequest: MutableState<Long?>, openReque
                         onAdd = { editor = EditorTarget.New(Day.SOMEDAY, null) },
                         onOpenSettings = { settingsOpen = true },
                     )
-                    Tab.UPCOMING -> UpcomingScreen(
-                        state = state,
-                        today = today,
-                        store = store,
-                        onAdd = { d -> editor = EditorTarget.New(d, null) },
-                        onEdit = { editor = EditorTarget.Existing(it) },
-                        onOpenSettings = { settingsOpen = true },
-                        showToast = showToast,
-                    )
                 }
             }
 
             if (!overlay) {
-                Box(
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(bottomInset + 120.dp)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Aurora.Night.copy(alpha = 0.92f)))),
-                )
                 GlassNavBar(tab, onSelect = { tab = it }, modifier = Modifier.align(Alignment.BottomCenter))
             }
 
@@ -298,42 +283,46 @@ fun BorealisRoot(store: PlannerStore, addRequest: MutableState<Long?>, openReque
     }
 }
 
+/** A plain bottom bar: two destinations, the selected one marked by its icon colour and a soft pill. */
 @Composable
 private fun GlassNavBar(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier
-            .navigationBarsPadding()
-            .padding(horizontal = 18.dp, vertical = 12.dp)
-            .fillMaxWidth()
-            .height(68.dp)
-            .glass(RoundedCornerShape(26.dp), veil = 0.9f, fillAlpha = 0.07f, strokeAlpha = 0.18f)
-            .padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Tab.entries.forEach { t ->
-            val isSel = t == selected
-            val tint by animateColorAsState(if (isSel) Aurora.Borealis else Aurora.Mist, label = "navTint")
-            val text by animateColorAsState(if (isSel) Aurora.Frost else Aurora.Haze, label = "navText")
-            val haptics = com.borealis.planner.ui.components.rememberHaptics()
-            Column(
-                Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        if (isSel) Brush.verticalGradient(listOf(Aurora.Borealis.copy(alpha = 0.20f), Aurora.Glacier.copy(alpha = 0.06f)))
-                        else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
-                    )
-                    .pressable {
-                        if (!isSel) haptics.tick()
-                        onSelect(t)
-                    },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Icon(painterResource(t.icon), t.label, tint = tint, modifier = Modifier.size(22.dp))
-                Spacer(Modifier.height(3.dp))
-                Text(t.label, style = MaterialTheme.typography.labelMedium, color = text)
+    Column(modifier.fillMaxWidth().background(Aurora.Deep)) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Aurora.Line))
+        Row(
+            Modifier
+                .navigationBarsPadding()
+                .fillMaxWidth()
+                .height(68.dp)
+                .padding(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Tab.entries.forEach { t ->
+                val isSel = t == selected
+                val haptics = com.borealis.planner.ui.components.rememberHaptics()
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable {
+                            if (!isSel) haptics.tick()
+                            onSelect(t)
+                        }
+                        .semantics { this.selected = isSel },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(if (isSel) Aurora.Panel else Color.Transparent)
+                            .padding(horizontal = 18.dp, vertical = 4.dp),
+                    ) {
+                        Icon(painterResource(t.icon), null, tint = if (isSel) Aurora.Borealis else Aurora.Mist, modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(t.label, style = MaterialTheme.typography.labelMedium, color = if (isSel) Aurora.Frost else Aurora.Mist)
+                }
             }
         }
     }

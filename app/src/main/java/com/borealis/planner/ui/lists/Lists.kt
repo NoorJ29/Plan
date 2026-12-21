@@ -54,6 +54,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -146,67 +148,37 @@ private fun RepeatDeleteDialog(task: Task?, store: PlannerStore, showToast: (Toa
 }
 
 @Composable
-private fun BigTitle(text: String, colors: List<Color>, modifier: Modifier = Modifier) {
-    val size = when {
-        text.length <= 8 -> 40.sp
-        text.length <= 13 -> 32.sp
-        else -> 26.sp
-    }
+private fun BigTitle(text: String, @Suppress("UNUSED_PARAMETER") colors: List<Color>, modifier: Modifier = Modifier) {
     Text(
         text,
         modifier = modifier,
-        style = TextStyle(
-            fontFamily = Unbounded,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = size,
-            lineHeight = size * 1.12f,
-            letterSpacing = (-1).sp,
-            brush = Brush.linearGradient(colors),
-        ),
+        style = MaterialTheme.typography.displayMedium,
+        color = Aurora.Frost,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
     )
 }
 
-/** A thin progress ring drawn in a list's colour. */
+/** The add button: a solid accent circle. */
 @Composable
-private fun Ring(fraction: Float, color: Color, modifier: Modifier = Modifier, stroke: Float = 5f) {
-    Canvas(modifier) {
-        val sw = stroke.dp.toPx()
-        val inset = sw / 2
-        val arcSize = Size(size.width - sw, size.height - sw)
-        drawArc(Color.White.copy(alpha = 0.10f), 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(sw))
-        if (fraction > 0f) {
-            drawArc(
-                Brush.sweepGradient(listOf(color, color.copy(alpha = 0.65f), color)),
-                -90f, 360f * fraction.coerceIn(0f, 1f), false, Offset(inset, inset), arcSize,
-                style = Stroke(sw, cap = StrokeCap.Round),
-            )
-        }
+fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier, label: String = "Add task") {
+    val haptics = rememberHaptics()
+    Box(
+        modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .background(Aurora.Borealis)
+            .clickable { haptics.confirm(); onClick() }
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(R.drawable.ic_add), null, tint = Aurora.Night, modifier = Modifier.size(26.dp))
     }
 }
 
 @Composable
-private fun AddOrb(onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = Aurora.Borealis) {
-    val haptics = rememberHaptics()
-    val glow by rememberInfiniteTransition(label = "add").animateFloat(
-        0f, 1f, infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "addGlow",
-    )
-    Box(modifier.size(92.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.28f + 0.18f * glow), Color.Transparent)), radius = size.minDimension / 2f)
-        }
-        Box(
-            Modifier
-                .size(62.dp)
-                .pressable { haptics.confirm(); onClick() }
-                .clip(CircleShape)
-                .background(Brush.linearGradient(listOf(color, Aurora.Glacier, Aurora.Ion))),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(R.drawable.ic_add), "Add task", tint = Aurora.Night, modifier = Modifier.size(28.dp))
-        }
-    }
+private fun AddOrb(onClick: () -> Unit, modifier: Modifier = Modifier, @Suppress("UNUSED_PARAMETER") color: Color = Aurora.Borealis) {
+    AddButton(onClick, modifier.padding(4.dp))
 }
 
 /**
@@ -231,7 +203,7 @@ fun QuickAddField(placeholder: String, color: Color, onAdd: (String) -> Unit, mo
     Row(
         modifier
             .fillMaxWidth()
-            .glass(RoundedCornerShape(18.dp), tint = color, fillAlpha = 0.05f, veil = 0.35f)
+            .glass(RoundedCornerShape(14.dp))
             .padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -287,150 +259,121 @@ fun ListsScreen(
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize().imePadding(),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = top + 16.dp, bottom = bottom + 180.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 12.dp, bottom = bottom + 170.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item(key = "head") {
-                Column {
+                Column(Modifier.padding(start = 4.dp, bottom = 6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Eyebrow("Organise", color = Aurora.Borealis, modifier = Modifier.weight(1f))
-                        IconOrb(R.drawable.ic_settings, "Settings", onClick = onOpenSettings, size = 40.dp)
+                        BigTitle("Lists", emptyList(), Modifier.weight(1f))
+                        IconOrb(R.drawable.ic_settings, "Settings", onClick = onOpenSettings)
                     }
-                    Spacer(Modifier.height(4.dp))
-                    BigTitle("Lists", listOf(Aurora.Frost, Aurora.Glacier, Aurora.Borealis))
-                    Spacer(Modifier.height(6.dp))
                     Text(
-                        if (tops.isEmpty()) "Group your tasks by what they're for: Uni, Work, Home…"
-                        else "${tops.size} ${if (tops.size == 1) "list" else "lists"} · $totalOpen open",
-                        style = MaterialTheme.typography.bodyLarge,
+                        when {
+                            tops.isEmpty() -> "One list for each part of your life, with subcategories inside."
+                            totalOpen == 0 -> "Nothing open. Add something below."
+                            else -> "$totalOpen open across ${tops.size} ${if (tops.size == 1) "list" else "lists"}"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
                         color = Aurora.Mist,
                     )
-                    Spacer(Modifier.height(18.dp))
                 }
             }
             val suggestions = listOf("Uni", "Work", "Home", "Personal", "Errands").filter { n -> tops.none { it.name.equals(n, ignoreCase = true) } }
             if (tops.size < 3 && suggestions.isNotEmpty()) {
                 item(key = "starter") {
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .glass(RoundedCornerShape(26.dp), tint = Aurora.Ion, veil = 0.42f)
-                            .padding(20.dp),
-                    ) {
-                        Text(if (tops.isEmpty()) "Start with a few lists" else "Add a few more", style = MaterialTheme.typography.titleLarge, color = Aurora.Frost)
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "Tap to add. Inside each list you can make subcategories, like Uni › BIO101.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Aurora.Mist,
-                        )
-                        Spacer(Modifier.height(14.dp))
+                    Column(Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) {
+                        Text(if (tops.isEmpty()) "Start with" else "Add more", style = MaterialTheme.typography.titleSmall, color = Aurora.Frost)
+                        Spacer(Modifier.height(10.dp))
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             suggestions.forEach { n ->
-                                val i = tops.size + suggestions.indexOf(n)
-                                GlassChip(n, false, { store.addCategory(n, null, tops.size) }, icon = R.drawable.ic_add, accent = categoryColor(i))
+                                GlassChip(n, false, { store.addCategory(n, null, tops.size) }, icon = R.drawable.ic_add)
                             }
                         }
                     }
-                    Spacer(Modifier.height(14.dp))
                 }
             }
-            items(tops.chunked(2), key = { row -> "row-" + row.first().id }) { row ->
-                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { c ->
-                        ListCard(state, c, today, Modifier.weight(1f)) { onOpenList(c.id) }
-                    }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
-                }
+            items(tops, key = { it.id }) { c ->
+                ListBlock(state, c, today, onOpenList)
             }
             item(key = "inbox") {
                 InboxRow(inbox) { onOpenList(PlannerLogic.INBOX) }
             }
             item(key = "new") {
-                Column {
-                Spacer(Modifier.height(14.dp))
-                if (adding) {
-                    InlineNameField(
-                        "New list, e.g. Groceries",
-                        onSubmit = { name ->
-                            val made = store.addCategory(name, null, tops.size)
-                            adding = false
-                            made?.let { onOpenList(it.id) }
-                        },
-                        onCancel = { adding = false },
-                    )
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PillButton("New list", { adding = true }, icon = R.drawable.ic_add, tone = Tone.Accent)
-                        if (tops.isNotEmpty()) PillButton("Edit lists", onManage, icon = R.drawable.ic_edit)
+                Column(Modifier.padding(top = 6.dp)) {
+                    if (adding) {
+                        InlineNameField(
+                            "New list, e.g. Groceries",
+                            onSubmit = { name ->
+                                val made = store.addCategory(name, null, tops.size)
+                                adding = false
+                                made?.let { onOpenList(it.id) }
+                            },
+                            onCancel = { adding = false },
+                        )
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            PillButton("New list", { adding = true }, icon = R.drawable.ic_add, tone = Tone.Accent)
+                            if (tops.isNotEmpty()) PillButton("Edit lists", onManage, icon = R.drawable.ic_edit)
+                        }
                     }
-                }
                 }
             }
         }
-        AddOrb(onAdd, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = bottom + 92.dp))
+        AddButton(onAdd, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = bottom + 92.dp), "Add a task")
     }
 }
 
+/** One list and its subcategories, as a single block. */
 @Composable
-private fun ListCard(state: PlannerState, c: Category, today: Long, modifier: Modifier, onClick: () -> Unit) {
+private fun ListBlock(state: PlannerState, c: Category, today: Long, onOpenList: (String) -> Unit) {
     val color = categoryColor(c.color)
     val sum = PlannerLogic.listSummary(state, c.id, today)
     val subs = PlannerLogic.subcategories(state, c.id)
     val haptics = rememberHaptics()
-    Column(
-        modifier
-            .heightIn(min = 156.dp)
-            .glass(RoundedCornerShape(26.dp), tint = color, fillAlpha = 0.07f, strokeAlpha = 0.20f, veil = 0.40f)
-            .clickable { haptics.tick(); onClick() }
-            .padding(16.dp),
-    ) {
-        Row(verticalAlignment = Alignment.Top) {
-            Box(
-                Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Brush.linearGradient(listOf(color.copy(alpha = 0.45f), color.copy(alpha = 0.12f)))),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(R.drawable.ic_folder), null, tint = color, modifier = Modifier.size(18.dp))
+    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(16.dp))) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable { haptics.tick(); onOpenList(c.id) }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(12.dp).clip(CircleShape).background(color))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(c.name, style = MaterialTheme.typography.titleMedium, color = Aurora.Frost, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val detail = buildList {
+                    if (sum.today > 0) add("${sum.today} today")
+                    if (sum.overdue > 0) add("${sum.overdue} overdue")
+                }.joinToString(" · ")
+                if (detail.isNotEmpty()) {
+                    Text(detail, style = MaterialTheme.typography.bodySmall, color = if (sum.overdue > 0) Aurora.Ember else Aurora.Mist)
+                }
             }
-            Spacer(Modifier.weight(1f))
-            Box(contentAlignment = Alignment.Center) {
-                Ring(sum.todayFraction, color, Modifier.size(34.dp), stroke = 3.5f)
-                Text(if (sum.today + sum.doneToday == 0) "–" else "${sum.doneToday}", style = Readout.copy(fontSize = 11.sp), color = Aurora.Frost)
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        Text(c.name, style = MaterialTheme.typography.titleMedium, color = Aurora.Frost, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(2.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(
-                "${sum.open}",
-                style = TextStyle(fontFamily = Unbounded, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, color = color),
-            )
+            Text(if (sum.open == 0) "Done" else "${sum.open}", style = Readout.copy(fontSize = 15.sp), color = if (sum.open == 0) Aurora.Borealis else Aurora.Frost)
             Spacer(Modifier.width(6.dp))
-            Text("open", style = MaterialTheme.typography.bodySmall, color = Aurora.Mist, modifier = Modifier.padding(bottom = 5.dp))
+            Icon(painterResource(R.drawable.ic_chevron_right), null, tint = Aurora.Haze, modifier = Modifier.size(18.dp))
         }
-        Text(
-            buildList {
-                if (sum.today > 0) add("${sum.today} today")
-                if (sum.overdue > 0) add("${sum.overdue} overdue")
-                if (sum.undated > 0) add("${sum.undated} no date")
-            }.joinToString(" · ").ifEmpty { if (sum.open == 0) "Nothing left" else " " },
-            style = Readout.copy(fontSize = 11.sp),
-            color = if (sum.overdue > 0) Aurora.Ember else Aurora.Mist,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (subs.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                subs.joinToString("  ·  ") { it.name },
-                style = MaterialTheme.typography.labelMedium,
-                color = color.copy(alpha = 0.85f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        subs.forEach { sub ->
+            val ss = PlannerLogic.listSummary(state, sub.id, today)
+            Box(Modifier.padding(start = 42.dp).fillMaxWidth().height(1.dp).background(Aurora.Line))
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { haptics.tick(); onOpenList(sub.id) }
+                    .padding(start = 42.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(sub.name, style = MaterialTheme.typography.bodyLarge, color = Aurora.Frost, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (ss.overdue > 0) {
+                    Text("${ss.overdue} overdue", style = MaterialTheme.typography.bodySmall, color = Aurora.Ember)
+                    Spacer(Modifier.width(10.dp))
+                }
+                Text("${ss.open}", style = Readout.copy(fontSize = 14.sp), color = Aurora.Mist)
+                Spacer(Modifier.width(6.dp))
+                Icon(painterResource(R.drawable.ic_chevron_right), null, tint = Aurora.Haze, modifier = Modifier.size(16.dp))
+            }
         }
     }
 }
@@ -440,21 +383,23 @@ private fun InboxRow(sum: PlannerLogic.ListSummary, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .glass(RoundedCornerShape(22.dp), veil = 0.40f)
+            .glass(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.ic_layers), null, tint = Aurora.Mist, modifier = Modifier.size(20.dp))
+        Icon(painterResource(R.drawable.ic_layers), null, tint = Aurora.Mist, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("Inbox", style = MaterialTheme.typography.titleMedium, color = Aurora.Frost)
             Text(
-                if (sum.open == 0) "Tasks without a list land here" else summaryText(sum),
+                if (sum.open == 0) "Tasks without a list land here" else "Not in a list yet",
                 style = MaterialTheme.typography.bodySmall,
                 color = Aurora.Mist,
             )
         }
+        Text("${sum.open}", style = Readout.copy(fontSize = 15.sp), color = Aurora.Frost)
+        Spacer(Modifier.width(6.dp))
         Icon(painterResource(R.drawable.ic_chevron_right), null, tint = Aurora.Haze, modifier = Modifier.size(18.dp))
     }
 }
@@ -529,19 +474,19 @@ fun ListDetailScreen(
                         )
                     }
                     Spacer(Modifier.height(6.dp))
-                    BigTitle(name, listOf(Aurora.Frost, color))
+                    BigTitle(name, emptyList())
                     Spacer(Modifier.height(6.dp))
                     Text(summaryText(sum), style = MaterialTheme.typography.bodyLarge, color = Aurora.Mist)
                     if (sum.today + sum.doneToday > 0) {
                         Spacer(Modifier.height(12.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.08f))) {
+                            Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(Aurora.Line)) {
                                 Box(
                                     Modifier
                                         .fillMaxHeight()
                                         .fillMaxWidth(sum.todayFraction.coerceIn(0.02f, 1f))
                                         .clip(RoundedCornerShape(3.dp))
-                                        .background(Brush.horizontalGradient(listOf(color, color.copy(alpha = 0.6f)))),
+                                        .background(color),
                                 )
                             }
                             Spacer(Modifier.width(10.dp))
@@ -552,7 +497,7 @@ fun ListDetailScreen(
                     QuickAddField("Add to $name…", color, { quickAdd(it, categoryForNew) })
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Press Enter to add the next one. Type “tomorrow” or “5pm” to give it a day.",
+                        "Enter adds another. Type “tomorrow” or “5pm” to give it a day.",
                         style = MaterialTheme.typography.bodySmall,
                         color = Aurora.Haze,
                         modifier = Modifier.padding(start = 6.dp),
@@ -566,7 +511,7 @@ fun ListDetailScreen(
                         Modifier
                             .padding(top = 18.dp)
                             .fillMaxWidth()
-                            .glass(RoundedCornerShape(24.dp), tint = color, veil = 0.4f)
+                            .glass(RoundedCornerShape(16.dp))
                             .padding(20.dp),
                     ) {
                         Text(if (done.isEmpty()) "Nothing here yet" else "All done here", style = MaterialTheme.typography.titleMedium, color = Aurora.Frost)
@@ -675,178 +620,6 @@ fun ListDetailScreen(
             }
         }
         AddOrb({ onAdd(categoryForNew, Day.SOMEDAY) }, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = bottom + 18.dp), color = if (isInbox) Aurora.Borealis else color)
-    }
-    RepeatDeleteDialog(confirmDelete, store, showToast) { confirmDelete = null }
-}
-
-// ================================================================== Upcoming
-
-@Composable
-fun UpcomingScreen(
-    state: PlannerState,
-    today: Long,
-    store: PlannerStore,
-    onAdd: (Long) -> Unit,
-    onEdit: (String) -> Unit,
-    onOpenSettings: () -> Unit,
-    showToast: (ToastData) -> Unit,
-) {
-    val horizon = 14
-    LaunchedEffect(today) { store.ensureDays((1..horizon).map { today + it }) }
-    val days = remember(state, today) {
-        PlannerLogic.upcoming(state, today, horizon).filterIndexed { i, (_, ts) -> i < 7 || ts.isNotEmpty() }
-    }
-    val undated = remember(state) { PlannerLogic.undated(state) }
-    val context = LocalContext.current
-    val use24 = DateFormat.is24HourFormat(context)
-    val now by rememberNowMinutes()
-    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
-    var confirmDelete by remember { mutableStateOf<Task?>(null) }
-    val cb = rememberCallbacks(store, today, showToast, onEdit) { confirmDelete = it }
-    val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
-    val week = days.filter { it.first <= today + 7 }.sumOf { (_, ts) -> ts.count { !it.done } }
-    val labelOf: (Task) -> String? = { t -> PlannerLogic.pathLabel(state, t.categoryId) }
-    val tintOf: (Task) -> Color? = { t -> categoryColor(state, t.categoryId) }
-
-    // Index of each day's header inside the list, so the week strip can jump to it.
-    val headerIndex = HashMap<Long, Int>()
-    var idx = 2
-    for ((d, ts) in days) {
-        headerIndex[d] = idx
-        idx += 1 + ts.size
-    }
-
-    Box(Modifier.fillMaxSize()) {
-        LazyColumn(
-            Modifier.fillMaxSize(),
-            state = listState,
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = top + 16.dp, bottom = bottom + 180.dp),
-        ) {
-            item(key = "head") {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Eyebrow("Plan ahead", color = Aurora.Glacier, modifier = Modifier.weight(1f))
-                        IconOrb(R.drawable.ic_settings, "Settings", onClick = onOpenSettings, size = 40.dp)
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    BigTitle("Upcoming", listOf(Aurora.Frost, Aurora.Glacier, Aurora.Ion))
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        if (week == 0) "Nothing planned for the next 7 days yet." else "$week planned in the next 7 days",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Aurora.Mist,
-                    )
-                }
-            }
-            item(key = "strip") {
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    days.filter { it.first <= today + 7 }.forEach { (d, ts) ->
-                        val n = ts.count { !it.done }
-                        Column(
-                            Modifier
-                                .weight(1f)
-                                .glass(RoundedCornerShape(16.dp), tint = if (n > 0) Aurora.Glacier else Color.White, fillAlpha = if (n > 0) 0.08f else 0.03f, veil = 0.35f)
-                                .clickable { scope.launch { listState.animateScrollToItem(headerIndex[d] ?: 0) } }
-                                .padding(vertical = 10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(Day.weekdayLetter(Day.dayOfWeek(d)), style = Readout.copy(fontSize = 11.sp), color = Aurora.Mist)
-                            Text(Day.date(d).dayOfMonth.toString(), style = MaterialTheme.typography.titleMedium, color = Aurora.Frost)
-                            Spacer(Modifier.height(4.dp))
-                            Box(
-                                Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        when {
-                                            n >= 4 -> Aurora.Ember
-                                            n > 0 -> Aurora.Glacier
-                                            else -> Color.White.copy(alpha = 0.12f)
-                                        },
-                                    ),
-                            )
-                        }
-                    }
-                }
-            }
-            for ((d, ts) in days) {
-                if (ts.isEmpty()) {
-                    item(key = "day-$d") {
-                        Row(
-                            Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(14.dp)).clickable { onAdd(d) }.padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(Day.label(d, today), style = MaterialTheme.typography.titleSmall, color = Aurora.Mist, modifier = Modifier.weight(1f))
-                            Text("Free · tap to plan", style = Readout, color = Aurora.Haze)
-                        }
-                    }
-                    continue
-                }
-                item(key = "day-$d") {
-                    val n = ts.count { !it.done }
-                    Row(
-                        Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(Day.label(d, today), style = MaterialTheme.typography.titleMedium, color = if (d == today + 1) Aurora.Frost else Aurora.Frost.copy(alpha = 0.9f))
-                            Text(
-                                when {
-                                    ts.isEmpty() -> "Free"
-                                    n == 0 -> "All done"
-                                    else -> "$n planned"
-                                },
-                                style = Readout,
-                                color = if (ts.isEmpty()) Aurora.Haze else Aurora.Glacier,
-                            )
-                        }
-                        IconOrb(R.drawable.ic_add, "Add to ${Day.label(d, today)}", onClick = { onAdd(d) }, size = 34.dp, tint = Aurora.Glacier)
-                    }
-                }
-                items(ts, key = { it.id }) { t ->
-                    TaskCard(
-                        t, if (t.done) CardMode.Done else CardMode.Open, today, use24, now,
-                        expanded = expandedId == t.id,
-                        onExpand = { expandedId = if (expandedId == t.id) null else t.id },
-                        cb = cb,
-                        modifier = Modifier.animateItem(),
-                        category = labelOf(t),
-                        categoryTint = tintOf(t),
-                    )
-                }
-            }
-            if (undated.isNotEmpty()) {
-                item(key = "undated-head") {
-                    Column {
-                        SectionHeader("No date yet", count = undated.size, color = Aurora.Ion)
-                        Text(
-                            "Swipe one left to do it today, or open it to pick a day.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Aurora.Haze,
-                            modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
-                        )
-                    }
-                }
-                items(undated, key = { "u-" + it.id }) { t ->
-                    TaskCard(
-                        t, CardMode.Open, today, use24, now,
-                        expanded = expandedId == t.id,
-                        onExpand = { expandedId = if (expandedId == t.id) null else t.id },
-                        cb = cb,
-                        modifier = Modifier.animateItem(),
-                        category = labelOf(t),
-                        categoryTint = tintOf(t),
-                    )
-                }
-            }
-        }
-        AddOrb({ onAdd(today + 1) }, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = bottom + 92.dp), color = Aurora.Glacier)
     }
     RepeatDeleteDialog(confirmDelete, store, showToast) { confirmDelete = null }
 }

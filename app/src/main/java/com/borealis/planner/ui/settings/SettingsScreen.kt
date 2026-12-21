@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -87,11 +88,11 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState())
             .padding(start = 18.dp, end = 18.dp, top = top + 12.dp, bottom = bottom + 60.dp),
     ) {
-        com.borealis.planner.ui.components.IconOrb(R.drawable.ic_chevron_left, "Back", onClick = onBack, size = 42.dp)
-        Spacer(Modifier.height(16.dp))
-        Eyebrow("Preferences", color = Aurora.Glacier)
-        Spacer(Modifier.height(8.dp))
-        Text("Settings", style = MaterialTheme.typography.displayMedium, color = Aurora.Frost)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            com.borealis.planner.ui.components.IconOrb(R.drawable.ic_chevron_left, "Back", onClick = onBack)
+            Spacer(Modifier.width(4.dp))
+            Text("Settings", style = MaterialTheme.typography.displayMedium, color = Aurora.Frost)
+        }
 
         Group("Organise") {
             val tops = com.borealis.planner.data.PlannerLogic.topCategories(state)
@@ -125,10 +126,6 @@ fun SettingsScreen(
                 listOf(5, 10, 15, 30).forEach { m ->
                     GlassChip("$m min", s.snoozeMinutes == m, { store.settings { it.copy(snoozeMinutes = m) } }, accent = Aurora.Glacier)
                 }
-            }
-            Divider()
-            SettingRow("Haptics", "Gentle taps when you tick, swipe and switch.", icon = R.drawable.ic_sparkle, iconTint = Aurora.Ion) {
-                AuroraSwitch(s.haptics) { v -> store.settings { it.copy(haptics = v) } }
             }
         }
 
@@ -241,11 +238,11 @@ fun SettingsScreen(
         }
 
         Group("About") {
-            SettingRow("Borealis", "A day planner for today, tomorrow and everything that slipped.", icon = R.drawable.ic_sparkle, iconTint = Aurora.Borealis)
+            SettingRow("Borealis", "Lists for everything, and a plan for today and tomorrow.", icon = R.drawable.ic_sparkle, iconTint = Aurora.Borealis)
             Divider()
             SettingRow(
                 "Fonts",
-                "Unbounded, Onest and JetBrains Mono, used under the SIL Open Font License 1.1.",
+                "Set in Onest, used under the SIL Open Font License 1.1.",
                 icon = R.drawable.ic_notes,
                 iconTint = Aurora.Mist,
             )
@@ -287,7 +284,7 @@ private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .glass(RoundedCornerShape(24.dp), veil = 0.44f),
+            .glass(RoundedCornerShape(16.dp)),
         content = content,
     )
 }
@@ -299,7 +296,7 @@ private fun Divider() {
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
             .height(1.dp)
-            .background(Color.White.copy(alpha = 0.07f)),
+            .background(Aurora.Line),
     )
 }
 

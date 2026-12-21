@@ -224,7 +224,7 @@ fun TaskEditorSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-        containerColor = Color(0xF50B1222),
+        containerColor = Aurora.Panel,
         contentColor = Aurora.Frost,
         scrimColor = Color(0xA6000000),
         dragHandle = {
@@ -418,15 +418,14 @@ fun TaskEditorSheet(
 
             Label("Priority")
             ChipRow {
-                Priority.entries.forEach { p ->
-                    GlassChip(
-                        p.label,
-                        effPriority == p,
-                        { prioritySet = true; priority = p },
-                        accent = if (p == Priority.NONE) Aurora.Mist else priorityColor(p),
-                        icon = if (p == Priority.NONE) null else R.drawable.ic_flag,
-                    )
-                }
+                val high = effPriority == Priority.HIGH
+                GlassChip(
+                    "High priority",
+                    high,
+                    { prioritySet = true; priority = if (high) Priority.NONE else Priority.HIGH },
+                    accent = Aurora.Flare,
+                    icon = R.drawable.ic_flag,
+                )
             }
 
             if (!undated) {
@@ -601,7 +600,7 @@ private fun Hairline() {
             .padding(top = 14.dp)
             .fillMaxWidth()
             .height(1.dp)
-            .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.16f), Color.Transparent))),
+            .background(Aurora.Line),
     )
 }
 
@@ -616,8 +615,8 @@ private fun WeekdayPicker(selected: Set<Int>, onChange: (Set<Int>) -> Unit) {
                     .size(40.dp)
                     .clip(CircleShape)
                     .then(
-                        if (on) Modifier.background(Brush.linearGradient(listOf(Aurora.Ion, Aurora.Glacier)))
-                        else Modifier.border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape),
+                        if (on) Modifier.background(Aurora.Borealis)
+                        else Modifier.border(1.dp, Aurora.Line, CircleShape),
                     )
                     .clickable {
                         haptics.tick()

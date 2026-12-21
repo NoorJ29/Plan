@@ -29,7 +29,7 @@ object Notifications {
     const val TEST_ID = 7002
     const val TEST_TASK_ID = "__test__"
 
-    private const val ACCENT = 0xFF46F5B0.toInt()
+    private const val ACCENT = 0xFF63D2A1.toInt()
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return

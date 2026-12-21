@@ -178,7 +178,7 @@ fun UpdateBanner(controller: UpdateController, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(38.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Aurora.Borealis, Aurora.Glacier))),
+            Modifier.size(38.dp).clip(CircleShape).background(Aurora.Borealis),
             contentAlignment = Alignment.Center,
         ) { Icon(painterResource(R.drawable.ic_update), null, tint = Aurora.Night, modifier = Modifier.size(20.dp)) }
         Spacer(Modifier.width(12.dp))
@@ -211,7 +211,7 @@ fun UpdateSheet(controller: UpdateController, store: PlannerStore) {
         onDismissRequest = { controller.sheetOpen = false },
         sheetState = sheet,
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-        containerColor = Color(0xF50B1222),
+        containerColor = Aurora.Panel,
         contentColor = Aurora.Frost,
         scrimColor = Color(0xA6000000),
     ) {
@@ -246,8 +246,8 @@ fun UpdateSheet(controller: UpdateController, store: PlannerStore) {
                 is UpdateController.Phase.Downloading -> {
                     Title("Downloading ${p.release.versionName}…")
                     Spacer(Modifier.height(14.dp))
-                    Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(Color.White.copy(alpha = 0.08f))) {
-                        Box(Modifier.fillMaxHeight().fillMaxWidth(p.progress.coerceIn(0.02f, 1f)).clip(RoundedCornerShape(4.dp)).background(Brush.horizontalGradient(listOf(Aurora.Borealis, Aurora.Glacier))))
+                    Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(Aurora.Line)) {
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(p.progress.coerceIn(0.02f, 1f)).clip(RoundedCornerShape(4.dp)).background(Aurora.Borealis))
                     }
                     Spacer(Modifier.height(8.dp))
                     Text("${(p.progress * 100).toInt()}%", style = Readout, color = Aurora.Mist)

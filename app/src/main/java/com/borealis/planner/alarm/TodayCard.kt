@@ -46,7 +46,7 @@ object TodayCard {
 
         val builder = NotificationCompat.Builder(context, Notifications.CH_TODAY)
             .setSmallIcon(R.drawable.ic_stat_borealis)
-            .setColor(0xFF46F5B0.toInt())
+            .setColor(0xFF63D2A1.toInt())
             .setContentTitle(title)
             .setContentText(text)
             .setOngoing(true)

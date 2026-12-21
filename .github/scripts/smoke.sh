@@ -87,7 +87,7 @@ adb install -r Borealis.apk
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 adb shell am start -W -n $PKG/.MainActivity
-shot 01-today-empty 7
+shot 01-lists-empty 7
 
 # ---- Lists: make three lists, then fill one
 tap_text "Lists"
@@ -138,12 +138,6 @@ tap_text "Tomorrow"
 shot 10-tomorrow 3
 tap_text "Today"
 sleep 1
-
-# ---- Upcoming
-tap_text "Upcoming"
-shot 11-upcoming 3
-adb shell input swipe 540 1800 540 700 400
-shot 11b-upcoming-lower 2
 
 # ---- Settings, and pin all four widget sizes
 tap_text "Today"

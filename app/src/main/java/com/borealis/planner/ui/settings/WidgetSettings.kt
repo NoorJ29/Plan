@@ -82,8 +82,7 @@ fun WidgetSettings(state: PlannerState, store: PlannerStore, showToast: (ToastDa
 
     Eyebrow("Widgets", Modifier.padding(top = 26.dp, bottom = 6.dp))
     Text(
-        "Four sizes, each laid out for its space. Each widget shows Today or any one list — " +
-            "pick when you add it, or tap the list name on the widget to switch.",
+        "Four sizes. Each shows Today or one of your lists; pick when you add it, or tap the list name on the widget to switch.",
         style = MaterialTheme.typography.bodySmall,
         color = Aurora.Mist,
         modifier = Modifier.padding(bottom = 12.dp),
@@ -97,43 +96,11 @@ fun WidgetSettings(state: PlannerState, store: PlannerStore, showToast: (ToastDa
     }
 
     Spacer(Modifier.height(12.dp))
-    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp), veil = 0.44f)) {
-        Column(Modifier.padding(16.dp)) {
-            Text("Colour", style = MaterialTheme.typography.titleSmall, color = Aurora.Frost)
-            Text("List widgets glow in their list's colour; Today uses this theme.", style = MaterialTheme.typography.bodySmall, color = Aurora.Mist)
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                WidgetTheme.entries.forEach { t ->
-                    val p = WidgetPalettes.of(t)
-                    val sel = style.theme == t
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { store.settings { it.copy(widget = it.widget.copy(theme = t)) } }) {
-                        Box(
-                            Modifier
-                                .size(46.dp)
-                                .clip(CircleShape)
-                                .background(Brush.linearGradient(listOf(Color(p.glowA), Color(p.glowB), Color(p.baseTop))))
-                                .border(if (sel) 2.dp else 1.dp, if (sel) Aurora.Frost else Color.White.copy(alpha = 0.18f), CircleShape),
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(t.label, style = MaterialTheme.typography.labelMedium, color = if (sel) Aurora.Frost else Aurora.Mist)
-                    }
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-            Text("Glass", style = MaterialTheme.typography.titleSmall, color = Aurora.Frost)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Clear" to 0.5f, "Frosted" to 0.78f, "Solid" to 0.96f).forEach { (label, v) ->
-                    val sel = kotlin.math.abs(style.opacity - v) < 0.09f
-                    GlassChip(label, sel, { store.settings { it.copy(widget = it.widget.copy(opacity = v)) } }, accent = Aurora.Glacier)
-                }
-            }
-        }
-        Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.07f)))
+    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(16.dp))) {
         SettingRow("Show ticked items", "Keep today's done items at the bottom of big widgets.", icon = R.drawable.ic_check, iconTint = Aurora.Borealis) {
             AuroraSwitch(style.showDone) { v -> store.settings { it.copy(widget = it.widget.copy(showDone = v)) } }
         }
-        Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.07f)))
+        Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(Aurora.Line))
         SettingRow(
             "Today card on the lock screen",
             "A quiet pinned card with what's left today and a Done button. For real lock-screen widgets on a Galaxy, " +
@@ -150,7 +117,7 @@ fun WidgetSettings(state: PlannerState, store: PlannerStore, showToast: (ToastDa
 private fun SizeCard(w: WidgetSize, modifier: Modifier, onAdd: () -> Unit) {
     Column(
         modifier
-            .glass(RoundedCornerShape(22.dp), tint = Aurora.Glacier, veil = 0.42f)
+            .glass(RoundedCornerShape(16.dp))
             .clickable(onClick = onAdd)
             .padding(12.dp),
     ) {
@@ -158,8 +125,8 @@ private fun SizeCard(w: WidgetSize, modifier: Modifier, onAdd: () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(1.35f)
-                .clip(RoundedCornerShape(14.dp))
-                .background(Color.Black.copy(alpha = 0.25f)),
+                .clip(RoundedCornerShape(12.dp))
+                .background(Aurora.Night),
             contentAlignment = Alignment.Center,
         ) {
             Image(
