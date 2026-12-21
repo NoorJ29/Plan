@@ -13,13 +13,13 @@ Providers:
     min=(51201x28161)   minResize=(36353x25601) updatePeriodMillis=14400000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0d0055 initialKeyguardLayout=#0   zombie=false
   [6] provider ProviderId{user:0, app:10153, cmp:ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.drive.widget.CakemixAppWidgetProvider}}
     min=(57345x18433)   minResize=(36353x12289) updatePeriodMillis=79200000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0d0050 initialKeyguardLayout=#0   zombie=false
-  [7] provider ProviderId{user:0, app:10155, cmp:ComponentInfo{com.google.android.apps.maps/com.google.android.apps.gmm.widget.SearchWidgetProvider}}
+  [7] provider ProviderId{user:0, app:10154, cmp:ComponentInfo{com.google.android.apps.maps/com.google.android.apps.gmm.widget.SearchWidgetProvider}}
     min=(56321x25601)   minResize=(40961x25601) updatePeriodMillis=43200000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e01ea initialKeyguardLayout=#0   zombie=false
-  [8] provider ProviderId{user:0, app:10155, cmp:ComponentInfo{com.google.android.apps.maps/com.google.android.apps.gmm.widget.traffic.TrafficWidgetProvider}}
+  [8] provider ProviderId{user:0, app:10154, cmp:ComponentInfo{com.google.android.apps.maps/com.google.android.apps.gmm.widget.traffic.TrafficWidgetProvider}}
     min=(56321x25601)   minResize=(35841x20481) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e02bc initialKeyguardLayout=#0   zombie=false
-  [9] provider ProviderId{user:0, app:10140, cmp:ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.widget.people.WidgetProviderPeoplePets}}
+  [9] provider ProviderId{user:0, app:10145, cmp:ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.widget.people.WidgetProviderPeoplePets}}
     min=(28161x28161)   minResize=(28161x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e0689 initialKeyguardLayout=#0   zombie=false
-  [10] provider ProviderId{user:0, app:10140, cmp:ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.widget.WidgetProvider}}
+  [10] provider ProviderId{user:0, app:10145, cmp:ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.widget.WidgetProvider}}
     min=(28161x28161)   minResize=(28161x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e0689 initialKeyguardLayout=#0   zombie=false
   [11] provider ProviderId{user:0, app:10119, cmp:ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.widget.screentime.ScreenTimeWidgetProviderReceiver_Receiver}}
     min=(25601x23041)   minResize=(25601x12801) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0d0084 initialKeyguardLayout=#0   zombie=false
@@ -27,9 +27,9 @@ Providers:
     min=(64001x10241)   minResize=(64001x10241) updatePeriodMillis=1800000 resizeMode=1 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e0041 initialKeyguardLayout=#0   zombie=false
   [13] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.player.widget.gm3.FreeformMusicWidgetProvider}}
     min=(38401x25601)   minResize=(38401x25601) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e0042 initialKeyguardLayout=#0   zombie=false
-  [14] provider ProviderId{user:0, app:10146, cmp:ComponentInfo{com.google.android.calendar/com.android.calendar.widget.CalendarAppWidgetProvider}}
+  [14] provider ProviderId{user:0, app:10147, cmp:ComponentInfo{com.google.android.calendar/com.android.calendar.widget.CalendarAppWidgetProvider}}
     min=(28161x46081)   minResize=(28161x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0e0254 initialKeyguardLayout=#0   zombie=false
-  [15] provider ProviderId{user:0, app:10146, cmp:ComponentInfo{com.google.android.calendar/com.google.android.calendar.widgetmonth.MonthViewWidgetProvider}}
+  [15] provider ProviderId{user:0, app:10147, cmp:ComponentInfo{com.google.android.calendar/com.google.android.calendar.widgetmonth.MonthViewWidgetProvider}}
     min=(64001x81921)   minResize=(64001x64001) updatePeriodMillis=0 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0e0279 initialKeyguardLayout=#0   zombie=false
   [16] provider ProviderId{user:0, app:10152, cmp:ComponentInfo{com.google.android.deskclock/com.android.alarmclock.AnalogAppWidgetProvider}}
     min=(28161x28161)   minResize=(1x1) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e007e initialKeyguardLayout=#0   zombie=false
@@ -41,7 +41,7 @@ Providers:
     min=(46081x35841)   minResize=(21761x1) updatePeriodMillis=0 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0e007e initialKeyguardLayout=#0   zombie=false
   [20] provider ProviderId{user:0, app:10152, cmp:ComponentInfo{com.google.android.deskclock/com.android.alarmclock.DigitalCitiesAppWidgetProvider}}
     min=(76801x30721)   minResize=(21761x1) updatePeriodMillis=0 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0e007e initialKeyguardLayout=#0   zombie=false
-  [21] provider ProviderId{user:0, app:10141, cmp:ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider}}
+  [21] provider ProviderId{user:0, app:10142, cmp:ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider}}
     min=(46081x28161)   minResize=(38401x28161) updatePeriodMillis=79200000 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0e0726 initialKeyguardLayout=#0   zombie=false
   [22] provider ProviderId{user:0, app:10132, cmp:ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.SearchWidgetProvider}}
     min=(71681x10241)   minResize=(20481x10241) updatePeriodMillis=86400000 resizeMode=1 widgetCategory=5 autoAdvanceViewId=-1 initialLayout=#7f0e0b15 initialKeyguardLayout=#0   zombie=false
@@ -65,20 +65,10 @@ Providers:
     min=(71681x30721)   minResize=(64001x10241) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e0045 initialKeyguardLayout=#0   zombie=false
  
 Widgets:
-  [0] id=2
-    host=HostId{user:0, app:10169, hostId:1024, pkg:com.google.android.apps.nexuslauncher}
-    provider=ProviderId{user:0, app:10192, cmp:ComponentInfo{com.borealis.planner/com.borealis.planner.widget.TodayWidgetReceiver}}
-    host.callbacks=com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy@4026b74
-    views=android.widget.RemoteViews@17d489d
-  [1] id=3
-    host=HostId{user:0, app:10169, hostId:1024, pkg:com.google.android.apps.nexuslauncher}
-    provider=ProviderId{user:0, app:10192, cmp:ComponentInfo{com.borealis.planner/com.borealis.planner.widget.MediumWidgetReceiver}}
-    host.callbacks=com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy@4026b74
-    views=android.widget.RemoteViews@4e5f112
  
 Hosts:
   [0] hostId=HostId{user:0, app:10169, hostId:1024, pkg:com.google.android.apps.nexuslauncher}
-    callbacks=com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy@4026b74
-    widgets.size=2 zombie=false
+    callbacks=com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy@78c1311
+    widgets.size=0 zombie=false
  
 Grants:
